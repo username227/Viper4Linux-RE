@@ -17,15 +17,15 @@ ViPER4Linux-RE brings native ViPERDSP audio effects to Linux through **PipeWire*
 | Distribution | Recommended option | Other option |
 | --- | --- | --- |
 | **Arch Linux** | [Stable AUR package](https://aur.archlinux.org/packages/viper4linux-re) | [Development AUR package](https://aur.archlinux.org/packages/viper4linux-re-git) or download the prebuilt Arch package from GitHub from the [Releases](https://github.com/username227/Viper4Linux-RE/releases) page |
-| **Ubuntu 24.04, 26.04, 26.10** | [ViPER4Linux-RE Launchpad PPA](https://launchpad.net/~plenty-boot4220/+archive/ubuntu/viper4linux-re) | Historical standalone Noble `.deb` assets remain in prior GitHub releases |
-| **Linux Mint 22.x** | [Same ViPER4Linux-RE PPA](https://launchpad.net/~plenty-boot4220/+archive/ubuntu/viper4linux-re) as Ubuntu 24.04 (Noble) | Historical standalone Noble/Mint `.deb` from v1.2.0 and older releases |
+| **Ubuntu 24.04, 26.04, 26.10** | [ViPER4Linux-RE Launchpad PPA](https://launchpad.net/~plenty-boot4220/+archive/ubuntu/viper4linux-re) | Standalone Noble `.deb` from GitHub releases when available (Ubuntu 24.04 only) |
+| **Linux Mint 22.x** | [Same ViPER4Linux-RE PPA](https://launchpad.net/~plenty-boot4220/+archive/ubuntu/viper4linux-re) as Ubuntu 24.04 (Noble) | Standalone Noble/Mint `.deb` from GitHub releases when available |
 | **Debian 13 / LMDE 7** | Download the native Debian/LMDE `.deb` from the [releases](https://github.com/username227/Viper4Linux-RE/releases) page | Source build for experienced users |
 | **Other PipeWire-based distributions** | No validated native package yet | Build from source; compatibility is not guaranteed |
 
 Future GitHub release assets contain the unified source, Arch package and
-standalone Debian 13/LMDE 7 `.deb`. Ubuntu packages are built and installed
-through a distribution-specific PPA; older releases, including v1.2.0, retain
-their original Ubuntu/Mint standalone `.deb` assets. Mint and LMDE desktop
+standalone Ubuntu 24.04/Mint 22.x and Debian 13/LMDE 7 `.deb` packages.
+The distribution-specific PPA remains recommended for automatic updates.
+Mint and LMDE desktop
 behavior still needs independent testing.
 
 ## Arch Linux
@@ -91,9 +91,11 @@ Cinnamon desktop behavior, audio routing and tray integration have been actively
 tested on Arch Linux with Cinnamon; this is not a separate Mint-specific package
 test. Check that the configured PPA suite is `noble`.
 
-**Historical standalone downloads:** Older releases, including v1.2.0,
-retain their previously published Ubuntu/Mint `.deb`. Future release
-preparation does not create a duplicate Ubuntu standalone `.deb`.
+**Alternative for Ubuntu 24.04 and Mint 22.x:** Download the `ubuntu24.04mint22`
+`amd64` `.deb` from [GitHub releases](https://github.com/username227/Viper4Linux-RE/releases)
+when available, then run `sudo apt install ./filename.deb` with the actual filename.
+This does not configure automatic updates. Ubuntu 26.04 and 26.10 should use their
+own PPA builds, not the Noble standalone package.
 
 ## Debian 13 and LMDE 7
 
@@ -110,7 +112,7 @@ Replace the example filename with the actual file name. The Debian 13 package is
 ## Verify a release download (optional)
 
 New releases include a **`SHA256SUMS`** manifest covering the unified-source
-archive, the Arch package and the standalone Debian/LMDE `.deb`. Historical
+archive, the Arch package and both standalone `.deb` files. Historical
 releases retain their original checksum manifests. To verify a package you downloaded, keep it and `SHA256SUMS` in the same directory and run:
 
 ```bash

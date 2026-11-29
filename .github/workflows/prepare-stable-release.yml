@@ -83,6 +83,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - target: ubuntu24.04-mint22
+            image: ubuntu:24.04
+            audience: 'Ubuntu 24.04 and Linux Mint 22.x'
           - target: debian13-lmde7
             image: debian:trixie
             audience: 'Debian 13 and LMDE 7'
@@ -141,7 +144,7 @@ jobs:
 
   assemble:
     name: Assemble all verified native release assets
-    # Only assemble a release candidate after Arch, Debian and all three PPA builds pass.
+    # Only assemble a release candidate after Arch, both standalone .deb and all three PPA builds pass.
     needs: [prepare, deb, launchpad-source]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -151,7 +154,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Download Arch/source and standalone Debian package
+      - name: Download Arch/source and both standalone .deb packages
         uses: actions/download-artifact@v4
         with:
           pattern: viper4linux-re-${{ inputs.version }}-*
@@ -164,10 +167,10 @@ jobs:
         run: |
           set -Eeuo pipefail
           bash scripts/assemble-release-assets.sh "$VERSION" "$GITHUB_SHA" collected release-candidate
-          # The GitHub release bundle has three distributable assets:
-          # unified source, Arch package and Debian 13/LMDE 7 package.
+          # The GitHub release bundle has four distributable assets:
+          # unified source, Arch, Ubuntu 24.04/Mint 22 and Debian 13/LMDE 7.
           test "$(find release-candidate -maxdepth 1 -name '*SHA256SUMS*' | wc -l)" -eq 1
-          test "$(wc -l < release-candidate/SHA256SUMS)" -eq 3
+          test "$(wc -l < release-candidate/SHA256SUMS)" -eq 4
           (cd release-candidate && sha256sum --check SHA256SUMS)
 
 
@@ -358,7 +361,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           # Deliberately does NOT match viper4linux-re-VERSION-*;
-          # the normal GitHub release assembler retains a three-item manifest.
+          # the normal GitHub release assembler retains a four-item manifest.
           name: ppa-${{ inputs.version }}-${{ matrix.series }}-unsigned-REVIEW
           retention-days: 30
           if-no-files-found: error
