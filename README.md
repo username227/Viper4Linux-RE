@@ -172,10 +172,11 @@ sudo apt update
 sudo apt install viper4linux-re
 ```
 
-**Note:** Future GitHub releases provide the native Arch package, standalone Debian 13/LMDE 7
-`.deb`, unified-source archive and checksums. The PPA builds an independent
-native binary for each supported Ubuntu release. Older releases retain their
-previously published standalone Ubuntu/Mint `.deb` files.
+**Alternative:** Ubuntu 24.04 and Linux Mint 22.x users can download the matching
+`ubuntu24.04mint22` `.deb` from [GitHub releases](https://github.com/username227/Viper4Linux-RE/releases) when available and install it with `sudo apt install ./filename.deb`
+(using the actual filename). Standalone downloads require manual updates;
+the PPA is recommended for automatic updates and provides native packages for
+Ubuntu 26.04 and 26.10. Future releases include both standalone `.deb` packages.
 Choose the package built for your distribution. For installation, updates,
 and removal, see the [installation guide](docs/INSTALLATION.md). Packaging
 internals are covered in the [Arch packaging](docs/ARCH-PACKAGING.md) and

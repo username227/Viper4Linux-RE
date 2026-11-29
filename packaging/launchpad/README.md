@@ -18,8 +18,8 @@ redistribution arrangement merely because the source package builds.
 - `stonking`: Ubuntu 26.10 (separate native PPA binary).
 - Ubuntu 25.10 reached end of life in July 2026 and is deliberately omitted.
 - Debian 13 and LMDE 7 retain the standalone native `.deb` release path.
-- Future releases no longer create a duplicate standalone Ubuntu/Mint `.deb`;
-  older published `.deb` assets remain available.
+- Future releases also provide a standalone Ubuntu 24.04/Mint 22.x `.deb`;
+  the PPA remains recommended for automatic updates.
 - Only `amd64` is enabled to match the architectures already validated.
 
 ## Create a source package without uploading it
@@ -56,7 +56,7 @@ upload files and test `.deb` for review.
 
 These `ppa-VERSION-SERIES-unsigned-REVIEW` artifacts deliberately do not
 match the normal release-asset collection pattern. The existing release's
-three checksum entries (unified source, Arch and Debian/LMDE)
+four checksum entries (unified source, Arch, Ubuntu/Mint and Debian/LMDE)
 are independently verified. Assembly waits for all three Ubuntu PPA builds,
 and produces a separate `ppa-VERSION-all-series-unsigned-REVIEW` artifact. No workflow signs, sends files to Launchpad, tags a release,
 or changes the PPA without a separate maintainer action. A correction to an
