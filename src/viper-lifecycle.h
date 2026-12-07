@@ -258,6 +258,27 @@ inline bool waitClientsGone(const std::vector<pid_t>& previous, int timeoutMs = 
     for (pid_t pid : previous) if (found.count(pid)) return false;
     return true;
 }
+// The supervised backend's child can disappear from /proc just before the
+// supervisor finishes logging and releases the existing single-instance lock.
+// Wait for that lock before a replacement launch, never racing a new backend.
+inline bool waitInstanceLockFree(int timeoutMs = 5000) {
+    const QByteArray path = QFile::encodeName(runtime() + "/viperlinux-unified-v1.lock");
+    const int fd = ::open(path.constData(), O_RDWR | O_CLOEXEC);
+    if (fd < 0) return errno == ENOENT;
+    QElapsedTimer elapsed;
+    elapsed.start();
+    do {
+        if (::flock(fd, LOCK_EX | LOCK_NB) == 0) {
+            ::flock(fd, LOCK_UN);
+            ::close(fd);
+            return true;
+        }
+        if (errno != EWOULDBLOCK && errno != EAGAIN) break;
+        QThread::msleep(50);
+    } while (elapsed.elapsed() < timeoutMs);
+    ::close(fd);
+    return false;
+}
 inline void stopBackend(const Paths& p, const std::map<pid_t, QString>& found) {
     std::vector<pid_t> previous;
     for (const auto& item : found) {
@@ -271,6 +292,8 @@ inline void stopBackend(const Paths& p, const std::map<pid_t, QString>& found) {
     }
     if (!waitClientsGone(previous))
         throw Failure("Old ViPER backend did not stop; refusing to launch a duplicate.");
+    if (!waitInstanceLockFree())
+        throw Failure("Previous ViPER backend has not released its instance lock.");
 }
 inline void validateExecutable(const QString& path, const char* title) {
     const QFileInfo file(path);

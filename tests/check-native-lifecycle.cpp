@@ -112,6 +112,16 @@ int main(int argc, char** argv) {
     assert(QDir().mkpath(runtime));
     qputenv("XDG_RUNTIME_DIR", runtime.toLocal8Bit());
     qputenv("XDG_STATE_HOME", (root + "/state").toLocal8Bit());
+    // A child can exit before its supervisor releases the instance lock.
+    // A replacement must not race that lock or launch a duplicate client.
+    const QByteArray lockName = QFile::encodeName(runtime + "/viperlinux-unified-v1.lock");
+    const int backendLock = ::open(lockName.constData(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    assert(backendLock >= 0);
+    assert(::flock(backendLock, LOCK_EX | LOCK_NB) == 0);
+    assert(!viper_lifecycle::waitInstanceLockFree(100));
+    assert(::flock(backendLock, LOCK_UN) == 0);
+    ::close(backendLock);
+    assert(viper_lifecycle::waitInstanceLockFree(100));
     const QString preview = viper_lifecycle::preflight(paths, proc);
     assert(!preview.isEmpty()); // Output formatting is deliberately not pinned.
     assert(!QFileInfo::exists(runtime + "/viper4linux-launch.lock"));
