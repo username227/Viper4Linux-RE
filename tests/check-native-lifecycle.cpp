@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
     assert(!viperbass::detail::pipewireCommand(
         std::string(supervisorCommand.constData(), size_t(supervisorCommand.size()))));
     assert(viper_lifecycle::clients(proc).size() == 1);
-    assert(!viper_gui_exit::isMarkedBackend(126, proc));
+    assert(!viper_gui_exit::isMarkedBackend(126, proc.toStdString()));
     // Ordinary executable spellings continue to qualify.
     assert(viperbass::detail::pipewireCommand(
         std::string("/usr/bin/pipewire\0-c\0filter-chain.conf\0", 39)));
