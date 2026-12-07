@@ -82,6 +82,35 @@ int main(int argc, char** argv) {
     makePipewire(proc + "/124", "OTHER_INSTANCE=1");
     assert(viper_lifecycle::clients(proc).size() == 1);
     assert(viper_lifecycle::clients(proc).at(123) == expected);
+    // Regression: an interpreter may have a "pipewire" argv field and even
+    // inherit our instance marker. Only the actual PipeWire executable
+    // is eligible for discovery and pidfd stop operations.
+    QByteArray supervisorCommand = "/usr/bin/python3";
+    supervisorCommand.append('\0');
+    supervisorCommand += "/usr/lib/viper4linux/viper_backend_supervisor.py";
+    supervisorCommand.append('\0');
+    supervisorCommand += "--fingerprint";
+    supervisorCommand.append('\0');
+    supervisorCommand += expected.toUtf8();
+    supervisorCommand.append('\0');
+    supervisorCommand += "--";
+    supervisorCommand.append('\0');
+    supervisorCommand += "pipewire";
+    supervisorCommand.append('\0');
+    supervisorCommand += "-c";
+    supervisorCommand.append('\0');
+    supervisorCommand += "filter-chain.conf";
+    supervisorCommand.append('\0');
+    writeFile(proc + "/126/cmdline", supervisorCommand);
+    writeFile(proc + "/126/environ", marked);
+    assert(!viperbass::detail::pipewireCommand(
+        std::string(supervisorCommand.constData(), size_t(supervisorCommand.size()))));
+    assert(viper_lifecycle::clients(proc).size() == 1);
+    assert(!viper_gui_exit::isMarkedBackend(126, proc));
+    // Ordinary executable spellings continue to qualify.
+    assert(viperbass::detail::pipewireCommand(
+        std::string("/usr/bin/pipewire\0-c\0filter-chain.conf\0", 39)));
+
     // A direct-exec launch reports the backend PID itself. A supervised
     // launch reports its marked child, never a different PipeWire process.
     assert(viper_lifecycle::launchedBackend({{123, expected}}, 123, expected, proc) == 123);

@@ -53,17 +53,27 @@ def main() -> int:
     if args and args[0] == "--source-banner":
         source_banner = True
         args.pop(0)
+    if len(args) < 2 or args[0] != "--fingerprint" or not args[1]:
+        print("ViPER supervisor: missing backend fingerprint", file=sys.stderr)
+        return 2
+    fingerprint = args[1]
+    del args[:2]
     if args and args[0] == "--":
         args.pop(0)
     if not args:
         print("ViPER supervisor: missing backend command", file=sys.stderr)
         return 2
+    # Only the real child gets the marker. A supervisor's inherited marker
+    # would allow a false positive if process matching is ever relaxed.
+    child_env = os.environ.copy()
+    child_env["VIPER_CLEAN_INSTANCE"] = "viperlinux-unified-v1"
+    child_env["VIPER_BACKEND_FINGERPRINT"] = fingerprint
     try:
         # Pass the existing instance lock to the real client as well, so a
         # supervisor crash cannot allow a duplicate backend to launch.
         os.fstat(9)
         child = subprocess.Popen(args, stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, pass_fds=(9,))
+                                 stderr=subprocess.STDOUT, pass_fds=(9,),\n                                 env=child_env)
     except OSError as error:
         print(f"ViPER supervisor: backend startup failed: {error}", file=sys.stderr)
         return 1

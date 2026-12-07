@@ -58,8 +58,8 @@ class BackendLifecycleLogTests(unittest.TestCase):
             with self.subTest(script=path):
                 source = (ROOT / path).read_text()
                 self.assertIn("flock -n 9", source)
-                self.assertIn("VIPER_CLEAN_INSTANCE=viperlinux-unified-v1", source)
-                self.assertIn("VIPER_BACKEND_FINGERPRINT=", source)
+                self.assertIn("-u VIPER_CLEAN_INSTANCE -u VIPER_BACKEND_FINGERPRINT", source)
+                self.assertIn("--fingerprint", source)
                 self.assertIn("python3 " + helper, source)
                 self.assertIn("pipewire -c filter-chain.conf", source)
                 self.assertNotIn("backend_pid=$$", source)
@@ -69,9 +69,10 @@ class BackendLifecycleLogTests(unittest.TestCase):
                        "XDG_CONFIG_HOME": str(Path(tmp) / "config"),
                        "VIPER_TEST_LOCK": str(Path(tmp) / "backend.lock")}
         bash = ('exec 9>"$VIPER_TEST_LOCK"; flock -n 9; '
-                'exec python3 "$1" -- "$2" -c "$3"')
+                'exec python3 "$1" "$2" "$3" "$4" "$5" -c "$6"')
         return subprocess.Popen(["bash", "-c", bash, "viper-log-test",
                                  str(ROOT / "src/viper_backend_supervisor.py"),
+                                 "--fingerprint", "dummy-test-fingerprint", "--",
                                  sys.executable, code],
                                 env=environment, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL,

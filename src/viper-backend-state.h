@@ -38,25 +38,14 @@ inline bool nulField(const std::string& contents, const std::string& value) {
 }
 inline bool pipewireCommand(const std::string& cmdline) {
     if (!nulField(cmdline, "filter-chain.conf")) return false;
-    size_t begin = 0;
-    while (begin < cmdline.size()) {
-        const auto end = cmdline.find('\0', begin);
-        const auto len = (end == std::string::npos ? cmdline.size() : end) - begin;
-        if (len == 0) {
-            if (end == std::string::npos) break;
-            begin = end + 1;
-            continue;
-        }
-        const auto slash = cmdline.rfind('/', begin + len - 1);
-        const auto basename = (slash != std::string::npos && slash >= begin)
-            ? slash + 1 : begin;
-        if (len >= basename - begin &&
-            cmdline.compare(basename, begin + len - basename, "pipewire") == 0)
-            return true;
-        if (end == std::string::npos) break;
-        begin = end + 1;
-    }
-    return false;
+    // Match only argv[0]. The supervised launcher has "pipewire" among its
+    // arguments, but is a Python process and must NEVER be considered a
+    // marked DSP client or receive ViPER's verified pidfd stop signal.
+    if (cmdline.empty()) return false;
+    const auto end = cmdline.find('\0');
+    const std::string executable = cmdline.substr(0, end);
+    const auto slash = executable.find_last_of('/');
+    return executable.substr(slash == std::string::npos ? 0 : slash + 1) == "pipewire";
 }
 } // namespace detail
 

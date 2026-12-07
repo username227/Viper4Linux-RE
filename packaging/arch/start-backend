@@ -22,9 +22,7 @@ install -d -m 700 "$config"
 cp -- /usr/share/pipewire/filter-chain.conf "$config/filter-chain.conf"
 ln -sfn -- /usr/share/viper4linux/routing-config/filter-chain.conf.d "$config/filter-chain.conf.d"
 fingerprint=$(/usr/bin/viper4linux-ctl --fingerprint)
-exec env -u PIPEWIRE_DAEMON \
-  VIPER_CLEAN_INSTANCE=viperlinux-unified-v1 \
-  VIPER_BACKEND_FINGERPRINT="$fingerprint" \
+exec env -u PIPEWIRE_DAEMON -u VIPER_CLEAN_INSTANCE -u VIPER_BACKEND_FINGERPRINT \
   LADSPA_PATH="/usr/lib/ladspa${LADSPA_PATH:+:$LADSPA_PATH}" \
   PIPEWIRE_CONFIG_DIR="$config" \
-  python3 /usr/lib/viper4linux/viper_backend_supervisor.py -- pipewire -c filter-chain.conf
+  python3 /usr/lib/viper4linux/viper_backend_supervisor.py --fingerprint "$fingerprint" -- pipewire -c filter-chain.conf

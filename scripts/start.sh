@@ -36,9 +36,7 @@ fi
 backend_fingerprint=$("$build_dir/viper-ctl" --fingerprint)
 # Retain the unified instance marker so existing control tools remain compatible. Discard
 # PIPEWIRE_DAEMON; the client only connects to your existing PipeWire server.
-exec env -u PIPEWIRE_DAEMON \
-  VIPER_CLEAN_INSTANCE=viperlinux-unified-v1 \
-  VIPER_BACKEND_FINGERPRINT="$backend_fingerprint" \
+exec env -u PIPEWIRE_DAEMON -u VIPER_CLEAN_INSTANCE -u VIPER_BACKEND_FINGERPRINT \
   LADSPA_PATH="$build_dir${LADSPA_PATH:+:$LADSPA_PATH}" \
   PIPEWIRE_CONFIG_DIR="$config_dir" \
-  python3 src/viper_backend_supervisor.py --source-banner -- pipewire -c filter-chain.conf
+  python3 src/viper_backend_supervisor.py --source-banner --fingerprint "$backend_fingerprint" -- pipewire -c filter-chain.conf
