@@ -158,10 +158,17 @@ require('p.system' in lifecycle and '"/usr/bin/viper4linux-gui"' in lifecycle,
         'Native system launch mode changed')
 require('p.dsp' in lifecycle and 'p.routing' in lifecycle,
         'Installed backend configuration changed')
-for required in ('VIPER_BACKEND_FINGERPRINT', 'VIPER_CLEAN_INSTANCE=viperlinux-unified-v1',
+for required in ('--fingerprint "$fingerprint"', '-u VIPER_CLEAN_INSTANCE',
+                 '-u VIPER_BACKEND_FINGERPRINT',
                  'PIPEWIRE_CONFIG_DIR="$config"', '/usr/share/pipewire/filter-chain.conf',
                  '/usr/share/viper4linux/routing-config/filter-chain.conf.d'):
     require(required in backend, f'System backend contract missing: {required}')
+supervisor = (root / 'src/viper_backend_supervisor.py').read_text()
+require('child_env["VIPER_CLEAN_INSTANCE"] = "viperlinux-unified-v1"' in supervisor,
+        'Only the actual PipeWire child may carry the marked instance identity')
+require('child_env["VIPER_BACKEND_FINGERPRINT"] = fingerprint' in supervisor,
+        'Backend child must inherit its verified fingerprint')
+require('env=child_env' in supervisor, 'Marked environment not forwarded to PipeWire child')
 
 require('"bin/viper4linux|viper4linux-ctl"' in (root / 'cmake/InstallSystem.cmake').read_text(),
         'Native desktop launch symlink missing')
