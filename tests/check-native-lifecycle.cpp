@@ -82,6 +82,16 @@ int main(int argc, char** argv) {
     makePipewire(proc + "/124", "OTHER_INSTANCE=1");
     assert(viper_lifecycle::clients(proc).size() == 1);
     assert(viper_lifecycle::clients(proc).at(123) == expected);
+    // A direct-exec launch reports the backend PID itself. A supervised
+    // launch reports its marked child, never a different PipeWire process.
+    assert(viper_lifecycle::launchedBackend({{123, expected}}, 123, expected, proc) == 123);
+    writeFile(proc + "/123/status", "Name:\tpipewire\nPPid:\t456\n");
+    assert(viper_lifecycle::parentPid(123, proc) == 456);
+    assert(viper_lifecycle::launchedBackend({{123, expected}}, 456, expected, proc) == 123);
+    assert(viper_lifecycle::launchedBackend({{123, expected}}, 999, expected, proc) == 0);
+    assert(viper_lifecycle::launchedBackend({{123, "old"}}, 456, expected, proc) == 0);
+    assert(viper_lifecycle::launchedBackend({{123, expected}, {124, expected}},
+                                            456, expected, proc) == 0);
     // The monitor is only eligible when its exact script and backend PID are in argv.
     QByteArray command = "/usr/bin/python3";
     command.append('\0');

@@ -89,10 +89,12 @@ class LogRetentionTests(unittest.TestCase):
         with patch.object(logs.tempfile, "mkstemp", side_effect=AssertionError("Unexpected temporary copy")):
             self.assertEqual(logs.prune_all(), 0)
 
-    def test_log_reader_fallback_does_not_close_backend_pipe(self):
+    def test_supervised_log_write_failure_does_not_close_backend_pipe(self):
         for script in ("scripts/start.sh", "packaging/arch/start-backend"):
-            source = (ROOT / script).read_text()
-            self.assertIn("|| cat >/dev/null", source)
+            self.assertIn("viper_backend_supervisor.py", (ROOT / script).read_text())
+        supervisor = (ROOT / "src/viper_backend_supervisor.py").read_text()
+        self.assertIn("except OSError as error:", supervisor)
+        self.assertIn("for raw in child.stdout:", supervisor)
         controller = (ROOT / "src/viper-lifecycle.h").read_text()
         self.assertIn('stream output-monitor || cat >/dev/null', controller)
 

@@ -28,26 +28,8 @@ if ! flock -n 9; then
   echo 'ViPER for Linux backend already appears to be running. Use ./scripts/status.sh; do not launch a duplicate.' >&2
   exit 1
 fi
-# Timestamp backend stdout/stderr without wrapping or replacing its PipeWire PID.
-# The Bash reader sends timestamped lines into the coordinated retention writer.
-# Close the instance lock in that reader so it cannot delay a subsequent launch.
-backend_pid=$$
-exec > >(
-  exec 9>&-
-  {
-    while IFS= read -r line || [[ -n "$line" ]]; do
-      printf -v timestamp '%(%Y-%m-%dT%H:%M:%S%z)T' -1
-      printf '[%s:%s] [backend pid=%s] %s\n' "${timestamp:0:-2}" "${timestamp: -2}" "$backend_pid" "$line"
-    done
-    printf -v timestamp '%(%Y-%m-%dT%H:%M:%S%z)T' -1
-    printf '[%s:%s] [backend pid=%s] output stream closed\n' "${timestamp:0:-2}" "${timestamp: -2}" "$backend_pid"
-  } | { python3 src/viper_log_retention.py stream backend || cat >/dev/null; }
-) 2>&1
-
-printf 'Running ViPER for Linux smart filter (one foreground client, current default physical output).\n'
-printf 'Saved preferences are read from ~/.config/ViPERforLinux/ViPERClean.conf.\n'
-printf 'Settings can be changed in the Qt6 GUI without restarting the filter.\n'
-printf 'Stop this foreground backend with your terminal interrupt shortcut.\n\n'
+# A small supervisor owns the actual PipeWire child's wait status.
+# It and the child retain fd 9's instance lock until the client exits.
 
 # Identify the actual compiled DSP/control/config so a future launcher can
 # safely replace an outdated backend, even when installed from another tree.
@@ -59,4 +41,4 @@ exec env -u PIPEWIRE_DAEMON \
   VIPER_BACKEND_FINGERPRINT="$backend_fingerprint" \
   LADSPA_PATH="$build_dir${LADSPA_PATH:+:$LADSPA_PATH}" \
   PIPEWIRE_CONFIG_DIR="$config_dir" \
-  pipewire -c filter-chain.conf
+  python3 src/viper_backend_supervisor.py --source-banner -- pipewire -c filter-chain.conf

@@ -183,6 +183,27 @@ inline LaunchAction launchAction(const std::map<pid_t, QString>& found,
         return LaunchAction::Reuse;
     return LaunchAction::Replace;
 }
+// A detached supervisor has a different PID from its marked PipeWire child.
+// Check direct ancestry and the existing fingerprint before accepting it.
+// The direct-exec case remains valid for older launchers during upgrades.
+inline pid_t parentPid(pid_t pid, const QString& procRoot = "/proc") {
+    if (pid <= 0) return 0;
+    const QByteArray status = readFile(procRoot + "/" + QString::number(pid) + "/status");
+    for (const QByteArray& line : status.split('\n')) {
+        if (!line.startsWith("PPid:")) continue;
+        bool valid = false;
+        const int parent = line.mid(5).trimmed().toInt(&valid);
+        return valid && parent > 0 ? static_cast<pid_t>(parent) : 0;
+    }
+    return 0;
+}
+inline pid_t launchedBackend(const std::map<pid_t, QString>& active, pid_t launcherPid,
+                             const QString& desired, const QString& procRoot = "/proc") {
+    if (launcherPid <= 0 || active.size() != 1 ||
+        active.begin()->second != desired) return 0;
+    const pid_t pid = active.begin()->first;
+    return pid == launcherPid || parentPid(pid, procRoot) == launcherPid ? pid : 0;
+}
 inline std::map<pid_t, std::pair<pid_t, QString>>
 monitors(const QString& script, const QString& procRoot = "/proc") {
     std::map<pid_t, std::pair<pid_t, QString>> result;
@@ -287,21 +308,22 @@ inline pid_t ensureBackend(const Paths& p, bool restart = false) {
     qint64 stableSince = -1;
     while (elapsed.elapsed() < 7000) {
         const auto active = clients();
-        if (active.size() == 1 && active.count(static_cast<pid_t>(newPid)) &&
-            active.at(static_cast<pid_t>(newPid)) == desired) {
+        const pid_t backend = launchedBackend(active, static_cast<pid_t>(newPid), desired);
+        if (backend > 0) {
             if (stableSince < 0) stableSince = elapsed.elapsed();
             if (elapsed.elapsed() - stableSince >= 350) {
-                record(p, "backend ready PID " + QString::number(newPid));
-                return static_cast<pid_t>(newPid);
+                record(p, "backend ready PID " + QString::number(backend));
+                return backend;
             }
         } else stableSince = -1;
         QThread::msleep(100);
     }
-    // Do not kill an unrelated PID after startup failure: the normal marked
-    // client discovery and pidfd checks are the only allowed stop path.
+    // On failure, only the fingerprint-matched child of our launcher
+    // is eligible for the normal verified pidfd stop operation.
     const auto active = clients();
-    if (active.count(static_cast<pid_t>(newPid))) {
-        std::map<pid_t, QString> marked{{static_cast<pid_t>(newPid), active.at(static_cast<pid_t>(newPid))}};
+    const pid_t backend = launchedBackend(active, static_cast<pid_t>(newPid), desired);
+    if (backend > 0) {
+        std::map<pid_t, QString> marked{{backend, active.at(backend)}};
         stopBackend(p, marked);
     }
     throw Failure("Backend did not become ready; see backend.log.");
