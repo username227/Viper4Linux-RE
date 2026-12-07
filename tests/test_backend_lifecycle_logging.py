@@ -31,6 +31,11 @@ def check_stamp(line: str) -> None:
 
 
 class BackendLifecycleLogTests(unittest.TestCase):
+    def test_supervisor_source_is_valid_python(self):
+        path = ROOT / "src/viper_backend_supervisor.py"
+        # Parse without executing or touching the current audio session.
+        compile(path.read_text(encoding="utf-8"), str(path), "exec")
+
     def test_native_lifecycle_timestamp_record(self):
         with tempfile.TemporaryDirectory() as tmp:
             with patch.dict(os.environ, {"XDG_STATE_HOME": tmp}):
@@ -97,7 +102,8 @@ class BackendLifecycleLogTests(unittest.TestCase):
                               f"sys.exit({code})")
                 supervisor = self._dummy(tmp, child_code)
                 try:
-                    self.assertEqual(supervisor.wait(timeout=6), code)
+                    self.assertEqual(supervisor.wait(timeout=6), code,
+                                     supervisor.stderr.read())
                     lines = self._records(tmp, f"backend exited: status {code}")
                     self.assertEqual(len(lines), 5, lines)
                     for line in lines:
@@ -131,7 +137,8 @@ class BackendLifecycleLogTests(unittest.TestCase):
                 self.assertEqual(int(parent.group(1)), supervisor.pid)
                 # Only signal the disposable child verified above.
                 os.kill(child_pid, signal.SIGTERM)
-                self.assertEqual(supervisor.wait(timeout=6), 128 + signal.SIGTERM)
+                self.assertEqual(supervisor.wait(timeout=6), 128 + signal.SIGTERM,
+                                 supervisor.stderr.read())
                 lines = self._records(tmp, "backend exited: signal SIGTERM (15)")
                 self.assertIn("output stream closed", lines[-2])
             finally:
