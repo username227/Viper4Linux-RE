@@ -73,7 +73,8 @@ def main() -> int:
         # supervisor crash cannot allow a duplicate backend to launch.
         os.fstat(9)
         child = subprocess.Popen(args, stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, pass_fds=(9,),\n                                 env=child_env)
+                                 stderr=subprocess.STDOUT, pass_fds=(9,),
+                                 env=child_env)
     except OSError as error:
         print(f"ViPER supervisor: backend startup failed: {error}", file=sys.stderr)
         return 1
