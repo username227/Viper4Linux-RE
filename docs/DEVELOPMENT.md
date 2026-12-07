@@ -339,10 +339,15 @@ The launcher appends to `$XDG_STATE_HOME/viper4linux/backend.log` (by default
 have local ISO-style timestamps including the UTC offset and the backend PID.
 This applies to both source and installed startup scripts. Launcher events
 identify start/ready, explicit restart or build replacement, and immediate
-startup failure. A final `output stream closed` line reports when the backend
-stdout/stderr pipe closes; by itself it does **not** establish the exit code,
-signal, or root cause. Correlate it with the launcher entries and the system
-journal before attributing a crash.
+startup failure. The source and installed launchers use a small Python supervisor to record
+the **actual marked PipeWire child's** exit status (e.g. `backend exited:
+status 0`) or termination signal (e.g. `backend exited: signal SIGTERM (15)`).
+The backend keeps its own PID and is still the only process eligible for
+ViPER's verified pidfd stop operation; the supervisor is not the DSP.
+Both retain the existing single-instance lock so a supervisor failure cannot
+allow duplicate backends. `output stream closed` still means stdout/stderr
+EOF, not an exit cause. An exit signal identifies how a process terminated,
+not who sent it; correlate with explicit lifecycle requests and the journal.
 
 The Audio Output monitor now timestamps its diagnostics, including
 initialization and whether its tracked backend PID disappears. The monitor

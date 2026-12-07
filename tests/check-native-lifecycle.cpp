@@ -82,6 +82,45 @@ int main(int argc, char** argv) {
     makePipewire(proc + "/124", "OTHER_INSTANCE=1");
     assert(viper_lifecycle::clients(proc).size() == 1);
     assert(viper_lifecycle::clients(proc).at(123) == expected);
+    // Regression: an interpreter may have a "pipewire" argv field and even
+    // inherit our instance marker. Only the actual PipeWire executable
+    // is eligible for discovery and pidfd stop operations.
+    QByteArray supervisorCommand = "/usr/bin/python3";
+    supervisorCommand.append('\0');
+    supervisorCommand += "/usr/lib/viper4linux/viper_backend_supervisor.py";
+    supervisorCommand.append('\0');
+    supervisorCommand += "--fingerprint";
+    supervisorCommand.append('\0');
+    supervisorCommand += expected.toUtf8();
+    supervisorCommand.append('\0');
+    supervisorCommand += "--";
+    supervisorCommand.append('\0');
+    supervisorCommand += "pipewire";
+    supervisorCommand.append('\0');
+    supervisorCommand += "-c";
+    supervisorCommand.append('\0');
+    supervisorCommand += "filter-chain.conf";
+    supervisorCommand.append('\0');
+    writeFile(proc + "/126/cmdline", supervisorCommand);
+    writeFile(proc + "/126/environ", marked);
+    assert(!viperbass::detail::pipewireCommand(
+        std::string(supervisorCommand.constData(), size_t(supervisorCommand.size()))));
+    assert(viper_lifecycle::clients(proc).size() == 1);
+    assert(!viper_gui_exit::isMarkedBackend(126, proc.toStdString()));
+    // Ordinary executable spellings continue to qualify.
+    assert(viperbass::detail::pipewireCommand(
+        std::string("/usr/bin/pipewire\0-c\0filter-chain.conf\0", 39)));
+
+    // A direct-exec launch reports the backend PID itself. A supervised
+    // launch reports its marked child, never a different PipeWire process.
+    assert(viper_lifecycle::launchedBackend({{123, expected}}, 123, expected, proc) == 123);
+    writeFile(proc + "/123/status", "Name:\tpipewire\nPPid:\t456\n");
+    assert(viper_lifecycle::parentPid(123, proc) == 456);
+    assert(viper_lifecycle::launchedBackend({{123, expected}}, 456, expected, proc) == 123);
+    assert(viper_lifecycle::launchedBackend({{123, expected}}, 999, expected, proc) == 0);
+    assert(viper_lifecycle::launchedBackend({{123, "old"}}, 456, expected, proc) == 0);
+    assert(viper_lifecycle::launchedBackend({{123, expected}, {124, expected}},
+                                            456, expected, proc) == 0);
     // The monitor is only eligible when its exact script and backend PID are in argv.
     QByteArray command = "/usr/bin/python3";
     command.append('\0');
@@ -102,6 +141,16 @@ int main(int argc, char** argv) {
     assert(QDir().mkpath(runtime));
     qputenv("XDG_RUNTIME_DIR", runtime.toLocal8Bit());
     qputenv("XDG_STATE_HOME", (root + "/state").toLocal8Bit());
+    // A child can exit before its supervisor releases the instance lock.
+    // A replacement must not race that lock or launch a duplicate client.
+    const QByteArray lockName = QFile::encodeName(runtime + "/viperlinux-unified-v1.lock");
+    const int backendLock = ::open(lockName.constData(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    assert(backendLock >= 0);
+    assert(::flock(backendLock, LOCK_EX | LOCK_NB) == 0);
+    assert(!viper_lifecycle::waitInstanceLockFree(100));
+    assert(::flock(backendLock, LOCK_UN) == 0);
+    ::close(backendLock);
+    assert(viper_lifecycle::waitInstanceLockFree(100));
     const QString preview = viper_lifecycle::preflight(paths, proc);
     assert(!preview.isEmpty()); // Output formatting is deliberately not pinned.
     assert(!QFileInfo::exists(runtime + "/viper4linux-launch.lock"));
