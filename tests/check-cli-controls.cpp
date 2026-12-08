@@ -515,6 +515,33 @@ int main() {
     put(proc_root / "12345/environ", std::string("OTHER_INSTANCE=1\0", sizeof("OTHER_INSTANCE=1\0")-1));
     assert(viperbass::detected_backend_pid() == 0);
     assert(invoke({"status"}) == 1);
+    // On Linux an ifstream can open a directory, but reading it fails.
+    // Exercise both procfs reads without depending on process-exit timing.
+    const std::string marked_env("VIPER_CLEAN_INSTANCE=viperlinux-unified-v1\0",
+                                 sizeof("VIPER_CLEAN_INSTANCE=viperlinux-unified-v1\0") - 1);
+    const auto cmdline = proc_root / "12345/cmdline";
+    const auto environ = proc_root / "12345/environ";
+    put(environ, marked_env);
+    const auto valid_cmdline = viperbass::detail::procContents(cmdline.string());
+    assert(!valid_cmdline.empty());
+    for (const auto& unreadable : {cmdline, environ}) {
+        std::filesystem::remove(unreadable);
+        std::filesystem::create_directory(unreadable);
+        assert(viperbass::detail::procContents(unreadable.string()).empty());
+        assert(viperbass::detected_backend_pid() == 0);
+        assert(invoke({"status"}) == 1);
+        // A broken candidate must not prevent discovery of a valid backend.
+        std::filesystem::create_directory(proc_root / "23456");
+        put(proc_root / "23456/cmdline", valid_cmdline);
+        put(proc_root / "23456/environ", marked_env);
+        assert(viperbass::detected_backend_pid() == 23456);
+        assert(invoke({"status"}, &result) == 0);
+        assert(result.find("PID 23456") != std::string::npos);
+        std::filesystem::remove_all(proc_root / "23456");
+        std::filesystem::remove(unreadable);
+        put(unreadable, unreadable == cmdline ? valid_cmdline : marked_env);
+        assert(viperbass::detected_backend_pid() == 12345);
+    }
     assert(unsetenv("VIPER_TEST_PROC_ROOT") == 0);
     std::filesystem::remove_all(proc_root);
 
