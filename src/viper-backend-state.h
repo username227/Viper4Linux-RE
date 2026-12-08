@@ -13,6 +13,7 @@
 #include <fstream>
 #include <iterator>
 #include <limits>
+#include <memory>
 #include <string>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -21,9 +22,15 @@
 namespace viperbass {
 namespace detail {
 inline std::string procContents(const std::string& path) {
-    std::ifstream file(path, std::ios::binary);
-    if (!file) return {};
-    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    // procfs can reject a read even after a successful open. Stream-buffer
+    // iterators can throw directly; discard any partial identity on failure.
+    try {
+        std::ifstream file(path, std::ios::binary);
+        if (!file) return {};
+        return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    } catch (const std::ios_base::failure&) {
+        return {};
+    }
 }
 inline bool nulField(const std::string& contents, const std::string& value) {
     size_t begin = 0;
@@ -50,10 +57,10 @@ inline bool pipewireCommand(const std::string& cmdline) {
 } // namespace detail
 
 inline pid_t running_backend_pid(const std::string& proc_root = "/proc") {
-    DIR* dir = opendir(proc_root.c_str());
+    std::unique_ptr<DIR, int(*)(DIR*)> dir(opendir(proc_root.c_str()), closedir);
     if (!dir) return 0; // Without /proc access, do not assume the backend is running.
     pid_t found = 0;
-    while (const auto* ent = readdir(dir)) {
+    while (const auto* ent = readdir(dir.get())) {
         const std::string pid_text(ent->d_name);
         if (pid_text.empty() ||
             !std::all_of(pid_text.begin(), pid_text.end(),
@@ -73,7 +80,6 @@ inline pid_t running_backend_pid(const std::string& proc_root = "/proc") {
         found = static_cast<pid_t>(parsed);
         break;
     }
-    closedir(dir);
     return found;
 }
 
