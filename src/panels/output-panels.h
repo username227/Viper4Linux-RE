@@ -66,11 +66,11 @@ auto createOutputPanels(QWidget* parent, AddSlider addSlider) {
         auto* column = new QWidget(correction);
         auto* form = new QFormLayout(column);
         form->setContentsMargins(0, 0, 0, 0);
-        row = addSlider(form, name, viper_channel_gain::minimum, viper_channel_gain::maximum);
-        row.slider->setValue(0);
-        row.slider->setSingleStep(10); // arrow keys / focused wheel: 0.1 dB
-        row.slider->setPageStep(100);
-        row.slider->setToolTip("Independent output gain before the limiter. 0 dB is unity.");
+        row = addSlider(form, name, viper_channel_gain::sliderMinimum, viper_channel_gain::sliderMaximum);
+        row.slider->setValue(viper_channel_gain::sliderUnity);
+        row.slider->setSingleStep(1000); // 1 percentage point per key/wheel step
+        row.slider->setPageStep(10000);
+        row.slider->setToolTip("Independent output gain before the limiter. 100% (0 dB) is unity.");
         row.slider->setAccessibleName(QString::fromUtf8(name));
         db = new QDoubleSpinBox(column);
         db->setDecimals(2);
@@ -87,10 +87,10 @@ auto createOutputPanels(QWidget* parent, AddSlider addSlider) {
         editRow->addWidget(reset);
         form->addRow(editRow);
         QObject::connect(db, &QDoubleSpinBox::valueChanged, row.slider, [slider = row.slider](double value) {
-            slider->setValue(static_cast<int>(std::lround(value * 100.0)));
+            slider->setValue(viper_channel_gain::toSlider(static_cast<int>(std::lround(value * 100.0))));
         });
         QObject::connect(reset, &QPushButton::clicked, row.slider, [slider = row.slider] {
-            slider->setValue(0);
+            slider->setValue(viper_channel_gain::sliderUnity);
         });
         gainPair->addWidget(column, 1);
     };

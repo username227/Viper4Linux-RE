@@ -59,6 +59,13 @@ int main() {
     require(viper_channel_gain::linear(0) == 1.f, "unity");
     require(viper_channel_gain::linear(-5000) == 0.01f, "lower bound");
     require(viper_channel_gain::linear(700) == 2.f, "upper bound");
+    using namespace viper_channel_gain;
+    require(toSlider(0) == sliderUnity && fromSlider(sliderUnity) == 0, "center unity");
+    require(toSlider(minimum) == sliderMinimum && toSlider(maximum) == sliderMaximum, "linear endpoints");
+    require(std::abs((sliderUnity - sliderMinimum) / double(sliderMaximum - sliderMinimum) - 0.5) < 0.003,
+            "100% visually centered on linear range");
+    for (int db = minimum; db <= maximum; ++db)
+        require(fromSlider(toSlider(db)) == db, "exact dB entry survives linear slider mapping");
     for (unsigned rate : {44100u, 48000u, 96000u})
         for (unsigned frames : {193u, 512u}) check(rate, frames);
     std::puts("PASS: native independent stereo gain, unity/reset, bounds, pan and output gain");

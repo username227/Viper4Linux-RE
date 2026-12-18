@@ -8,6 +8,7 @@
         int fallback;
         int lower = 0, upper = 0;
         bool bounded = false;
+        bool linearChannelGain = false; // saved as dB100, displayed on a linear axis
     };
     void syncSimpleGuiSettings(GuiSettingPhase phase, bool loading) {
         using Phase = GuiSettingPhase;
@@ -74,8 +75,8 @@
             {Phase::SpatialOutput, "limiter_threshold_permille", limiter_threshold_.slider, 500, 300, 1000, true},
             {Phase::SpatialOutput, "limiter_output_percent", limiter_gain_.slider, 100, 1, 200, true},
             {Phase::SpatialOutput, "limiter_pan_percent", limiter_pan_.slider, 0, -100, 100, true},
-            {Phase::SpatialOutput, "limiter_left_gain_db100", limiter_left_gain_.slider, 0, -4000, 602, true},
-            {Phase::SpatialOutput, "limiter_right_gain_db100", limiter_right_gain_.slider, 0, -4000, 602, true},
+            {Phase::SpatialOutput, "limiter_left_gain_db100", limiter_left_gain_.slider, 0, -4000, 602, true, true},
+            {Phase::SpatialOutput, "limiter_right_gain_db100", limiter_right_gain_.slider, 0, -4000, 602, true, true},
             {Phase::SpatialOutput, "agc_enabled", agc_enabled_, 0},
             {Phase::SpatialOutput, "agc_strength_centi", agc_strength_.slider, 100, 50, 300, true},
             {Phase::SpatialOutput, "agc_max_gain_centi", agc_max_gain_.slider, 300, 100, 1000, true},
@@ -101,7 +102,7 @@
                         if (binding.bounded)
                             value = std::clamp(value, binding.lower, binding.upper);
                         if constexpr (std::is_same_v<Widget, QSlider>)
-                            widget->setValue(value);
+                            widget->setValue(binding.linearChannelGain ? viper_channel_gain::toSlider(value) : value);
                         else
                             widget->setCurrentIndex(value);
                     }
@@ -109,7 +110,7 @@
                     if constexpr (std::is_same_v<Widget, QCheckBox>)
                         settings_.setValue(key, widget->isChecked());
                     else if constexpr (std::is_same_v<Widget, QSlider>)
-                        settings_.setValue(key, widget->value());
+                        settings_.setValue(key, binding.linearChannelGain ? viper_channel_gain::fromSlider(widget->value()) : widget->value());
                     else
                         settings_.setValue(key, widget->currentIndex());
                 }

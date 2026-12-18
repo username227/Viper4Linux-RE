@@ -172,8 +172,8 @@
         c->limiter_threshold_permille.store(limiter_threshold_.slider->value());
         c->limiter_output_percent.store(limiter_gain_.slider->value());
         c->limiter_pan_percent.store(limiter_pan_.slider->value());
-        c->limiter_left_gain_db100.store(limiter_left_gain_.slider->value());
-        c->limiter_right_gain_db100.store(limiter_right_gain_.slider->value());
+        c->limiter_left_gain_db100.store(viper_channel_gain::fromSlider(limiter_left_gain_.slider->value()));
+        c->limiter_right_gain_db100.store(viper_channel_gain::fromSlider(limiter_right_gain_.slider->value()));
         c->agc_enabled.store(agc_enabled_->isChecked() ? 1 : 0);
         c->agc_strength_centi.store(agc_strength_.slider->value());
         c->agc_max_gain_centi.store(agc_max_gain_.slider->value());
@@ -480,8 +480,10 @@
             {&limiter_threshold_, c->limiter_threshold_permille.load(), 300, 1000},
             {&limiter_gain_, c->limiter_output_percent.load(), 1, 200},
             {&limiter_pan_, c->limiter_pan_percent.load(), -100, 100},
-            {&limiter_left_gain_, c->limiter_left_gain_db100.load(), -4000, 602},
-            {&limiter_right_gain_, c->limiter_right_gain_db100.load(), -4000, 602},
+            {&limiter_left_gain_, viper_channel_gain::toSlider(c->limiter_left_gain_db100.load()),
+             viper_channel_gain::sliderMinimum, viper_channel_gain::sliderMaximum},
+            {&limiter_right_gain_, viper_channel_gain::toSlider(c->limiter_right_gain_db100.load()),
+             viper_channel_gain::sliderMinimum, viper_channel_gain::sliderMaximum},
             {&agc_strength_, c->agc_strength_centi.load(), 50, 300},
             {&agc_max_gain_, c->agc_max_gain_centi.load(), 100, 1000},
             {&agc_threshold_, c->agc_threshold_permille.load(), 300, 1000},

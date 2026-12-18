@@ -149,8 +149,8 @@
         limiter_threshold_.slider->setValue(std::clamp(threshold, 300, 1000));
         limiter_gain_.slider->setValue(std::clamp(gain, 1, 200));
         limiter_pan_.slider->setValue(std::clamp(pan, -100, 100));
-        limiter_left_gain_.slider->setValue(std::clamp(leftDb100, -4000, 602));
-        limiter_right_gain_.slider->setValue(std::clamp(rightDb100, -4000, 602));
+        limiter_left_gain_.slider->setValue(viper_channel_gain::toSlider(leftDb100));
+        limiter_right_gain_.slider->setValue(viper_channel_gain::toSlider(rightDb100));
         agc_enabled_->setChecked(agc);
         agc_strength_.slider->setValue(std::clamp(agcStrength, 50, 300));
         agc_max_gain_.slider->setValue(std::clamp(agcMaxGain, 100, 1000));
@@ -166,8 +166,8 @@
         settings_.setValue("preset/limiter_threshold_permille", limiter_threshold_.slider->value());
         settings_.setValue("preset/limiter_output_percent", limiter_gain_.slider->value());
         settings_.setValue("preset/limiter_pan_percent", limiter_pan_.slider->value());
-        settings_.setValue("preset/limiter_left_gain_db100", limiter_left_gain_.slider->value());
-        settings_.setValue("preset/limiter_right_gain_db100", limiter_right_gain_.slider->value());
+        settings_.setValue("preset/limiter_left_gain_db100", viper_channel_gain::fromSlider(limiter_left_gain_.slider->value()));
+        settings_.setValue("preset/limiter_right_gain_db100", viper_channel_gain::fromSlider(limiter_right_gain_.slider->value()));
         settings_.setValue("preset/agc_enabled", agc_enabled_->isChecked());
         settings_.setValue("preset/agc_strength_centi", agc_strength_.slider->value());
         settings_.setValue("preset/agc_max_gain_centi", agc_max_gain_.slider->value());

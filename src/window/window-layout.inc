@@ -287,7 +287,7 @@
             QString::number(std::abs(limiter_pan_.slider->value())) + "% " +
             (limiter_pan_.slider->value() < 0 ? "Left" : "Right"));
         const auto showChannelGain = [](const SliderRow& row, QDoubleSpinBox* db) {
-            const int value = row.slider->value();
+            const int value = viper_channel_gain::fromSlider(row.slider->value());
             row.value->setText(QString::number(100.0 * viper_channel_gain::linear(value), 'f', 1) + "%");
             const QSignalBlocker block(db);
             if (db->value() != value / 100.0) db->setValue(value / 100.0);
