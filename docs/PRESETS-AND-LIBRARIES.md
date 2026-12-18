@@ -26,6 +26,9 @@ settings, and disables **all optional effects**, including ViPER Bass. It also
 restores the parameters of disabled effects to their default values. It does **not** delete named presets, theme choices, window/tray
 settings, or library files. Current active effect settings are saved separately and automatically.
 Saving a named preset is an explicit snapshot, not a change to active playback.
+Independent left/right gains are included in named presets and per-output
+snapshots at 0.01 dB precision. Older snapshots without these fields default
+to unity (0 dB) for both channels.
 
 Each complete effect snapshot is a versioned `.ini` file in
 `$XDG_DATA_HOME/viper4linux/presets/` (typically
