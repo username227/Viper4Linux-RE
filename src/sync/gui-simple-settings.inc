@@ -74,6 +74,8 @@
             {Phase::SpatialOutput, "limiter_threshold_permille", limiter_threshold_.slider, 500, 300, 1000, true},
             {Phase::SpatialOutput, "limiter_output_percent", limiter_gain_.slider, 100, 1, 200, true},
             {Phase::SpatialOutput, "limiter_pan_percent", limiter_pan_.slider, 0, -100, 100, true},
+            {Phase::SpatialOutput, "limiter_left_gain_db100", limiter_left_gain_.slider, 0, -4000, 602, true},
+            {Phase::SpatialOutput, "limiter_right_gain_db100", limiter_right_gain_.slider, 0, -4000, 602, true},
             {Phase::SpatialOutput, "agc_enabled", agc_enabled_, 0},
             {Phase::SpatialOutput, "agc_strength_centi", agc_strength_.slider, 100, 50, 300, true},
             {Phase::SpatialOutput, "agc_max_gain_centi", agc_max_gain_.slider, 300, 100, 1000, true},

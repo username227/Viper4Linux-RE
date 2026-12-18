@@ -57,6 +57,8 @@ int main() {
     c.imager_high_crossover_hz.store(6000);
     c.fet_enabled.store(1);
     c.fet_threshold_db.store(-24);
+    c.limiter_left_gain_db100.store(125);
+    c.limiter_right_gain_db100.store(-250);
 
     assert(execute({"--preset"}) == 0);
     assert(execute({"--preset", "list"}) == 0);
@@ -91,6 +93,8 @@ int main() {
         assert(p.value("effects/clarity_gain_tenths").toInt() == 26);
         assert(p.value("effects/imager_high_crossover_hundreds").toInt() == 60);
         assert(p.value("effects/mb_band_count").toInt() == 5);
+        assert(p.value("effects/limiter_left_gain_db100").toInt() == 125);
+        assert(p.value("effects/limiter_right_gain_db100").toInt() == -250);
         assert(p.value("effects/mb_b2_ratio_tenths").toInt() == 35);
         assert(p.value("effects/deq_b2_gain").toInt() == 275);
         assert(p.value("effects/eq_levels_15").toString().split(',').at(1) == "175");
@@ -123,6 +127,8 @@ int main() {
     c.eq_levels_hundredths[1].store(0);
     c.fet_enabled.store(0);
     c.imager_high_crossover_hz.store(4000);
+    c.limiter_left_gain_db100.store(0);
+    c.limiter_right_gain_db100.store(0);
     assert(execute({"--preset", "load", "studio warm"}) == 0);
     assert(c.bass_mode.load() == 1);
     assert(c.clarity_gain_milli.load() == 2600); // GUI coarse slider projection.
@@ -132,6 +138,7 @@ int main() {
     assert(c.eq_levels_hundredths[1].load() == 175);
     assert(c.fet_enabled.load() == 1);
     assert(c.imager_high_crossover_hz.load() == 6000);
+    assert(c.limiter_left_gain_db100.load() == 125 && c.limiter_right_gain_db100.load() == -250);
     settings.sync();
     assert(settings.value("imager_high_crossover_hz").toInt() == 6000);
     assert(settings.value("ui/theme").toString() == "classic-v4a");
@@ -166,6 +173,7 @@ int main() {
     }
     assert(execute({"--preset", "load", "Old GUI"}) == 0);
     assert(c.limiter_output_percent.load() == 89);
+    assert(c.limiter_left_gain_db100.load() == 0 && c.limiter_right_gain_db100.load() == 0);
     assert(c.fet_enabled.load() == 0);
     assert(c.eq_band_count.load() == 10);
     assert(c.mb_band_count.load() == 3);
@@ -181,6 +189,8 @@ int main() {
     c.ddc_enabled.store(1);
     c.convolver_enabled.store(1);
     settings.setValue("precision/strength_centi", 222);
+    c.limiter_left_gain_db100.store(-100);
+    c.limiter_right_gain_db100.store(100);
     settings.setValue("ui/theme", "classic-v4a");
     settings.setValue("ddc_profile", "/example/equalizer.vdc");
     settings.setValue("convolver_kernel", "/example/room.irs");
@@ -198,6 +208,7 @@ int main() {
     assert(c.ddc_enabled.load() == 0);
     assert(c.convolver_enabled.load() == 0);
     assert(c.limiter_threshold_permille.load() == 500);
+    assert(c.limiter_left_gain_db100.load() == 0 && c.limiter_right_gain_db100.load() == 0);
     assert(c.imager_high_crossover_hz.load() == 4000);
     settings.sync();
     assert(settings.value("eq/selected_preset").toString() == "custom");

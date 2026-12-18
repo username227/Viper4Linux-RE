@@ -76,6 +76,8 @@ inline constexpr ArgSpec specs[] = {
         {"limiter-threshold-db",1,Kind::Decimal,"Master limiter peak threshold (dBFS; matches GUI display)",-10.5f,0},
         {"limiter-gain",1,Kind::Decimal,"Master output gain (1 = unity)",0.01f,2},
         {"limiter-pan",1,Kind::Decimal,"Output pan: -1 left, 0 center, +1 right",-1,1},
+        {"limiter-left-gain-db",1,Kind::Decimal,"Independent left output gain (dB; 0 = unity)",-40,6.02f},
+        {"limiter-right-gain-db",1,Kind::Decimal,"Independent right output gain (dB; 0 = unity)",-40,6.02f},
         {"agc-strength",1,Kind::Decimal,"AGC strength",0.5f,3}, {"agc-max",1,Kind::Decimal,"Maximum AGC gain",1,10},
         {"agc-threshold",1,Kind::Decimal,"AGC threshold (linear multiplier)",0.3f,1},
         {"lufs-target",1,Kind::Decimal,"Target loudness (LUFS)",-24,-8}, {"lufs-max",1,Kind::Decimal,"Maximum gain adjustment (dB)",0,12},

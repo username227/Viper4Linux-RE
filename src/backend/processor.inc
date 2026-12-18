@@ -26,7 +26,7 @@ struct Processor {
         configure_diff(false, 8, false, 0.5f, 0);
         configure_field(false, 1.0f, 1.0f, 300);
         configure_reverb(false, 0.5f, 0.5f, 0.5f, 0.2f, 0.5f);
-        configure_limiter(0.5f, 1.0f, 0.0f);
+        configure_limiter(0.5f, 1.0f, 0.0f, 0, 0);
         configure_agc(false, 1.0f, 3.0f, 0.9f);
         configure_lufs(false, -14.0f, 6.0f, 1);
         configure_convolver(false, 0.0f);
@@ -752,11 +752,13 @@ struct Processor {
         last_convolver_cross = cross_channel;
     }
 
-    void configure_limiter(float threshold, float output, float pan) {
+    void configure_limiter(float threshold, float output, float pan, int leftDb100, int rightDb100) {
         viper::MasterLimiterParams p{};
         p.threshold = threshold;
         p.output_volume = output;
         p.channel_pan = pan;
+        p.left_gain = viper_channel_gain::linear(leftDb100);
+        p.right_gain = viper_channel_gain::linear(rightDb100);
         // Both active DSP routes retain peak protection. True Master OFF
         // bypasses both routes at the output rather than disabling this limiter.
         wet.ApplyMasterLimiter(p);
@@ -764,6 +766,8 @@ struct Processor {
         last_limiter_threshold = threshold;
         last_limiter_output = output;
         last_limiter_pan = pan;
+        last_limiter_left_gain = leftDb100;
+        last_limiter_right_gain = rightDb100;
     }
     void configure_agc(bool enabled, float strength, float max_gain, float threshold) {
         viper::PlaybackGainControlParams p{};
@@ -869,6 +873,8 @@ struct Processor {
     float last_limiter_threshold = -1.0f;
     float last_limiter_output = -1.0f;
     float last_limiter_pan = -2.0f;
+    int last_limiter_left_gain = 0;
+    int last_limiter_right_gain = 0;
     bool last_agc_enabled = false;
     float last_agc_strength = -1.0f;
     float last_agc_max_gain = -1.0f;

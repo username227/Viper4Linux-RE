@@ -204,8 +204,8 @@ void ViPER::Process(std::vector<float>& values, uint32_t frames) {
         const float left = (m.channel_pan > 0.f ? 1.f-m.channel_pan : 1.f);
         const float right = (m.channel_pan < 0.f ? 1.f+m.channel_pan : 1.f);
         for (uint32_t i=0; i<frames; ++i) {
-            values[2*i] = std::clamp(values[2*i]*m.output_volume*left, -m.threshold, m.threshold);
-            values[2*i+1] = std::clamp(values[2*i+1]*m.output_volume*right, -m.threshold, m.threshold);
+            values[2*i] = std::clamp(values[2*i]*m.output_volume*left*m.left_gain, -m.threshold, m.threshold);
+            values[2*i+1] = std::clamp(values[2*i+1]*m.output_volume*right*m.right_gain, -m.threshold, m.threshold);
         }
     }
 }

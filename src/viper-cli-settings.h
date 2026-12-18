@@ -179,6 +179,8 @@ inline bool persistCliSettings(const std::string& cmd, const Controls& c,
         num("limiter_threshold_permille", c.limiter_threshold_permille);
         num("limiter_output_percent", c.limiter_output_percent);
         num("limiter_pan_percent", c.limiter_pan_percent);
+        num("limiter_left_gain_db100", c.limiter_left_gain_db100);
+        num("limiter_right_gain_db100", c.limiter_right_gain_db100);
     } else if (begins("agc-")) {
         flag("agc_enabled", c.agc_enabled);
         num("agc_strength_centi", c.agc_strength_centi);

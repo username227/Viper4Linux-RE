@@ -175,6 +175,7 @@
         connect(reverb_wet_.slider, &QSlider::valueChanged, this, [this]{ updateLabels(); push(); });
         connect(reverb_dry_.slider, &QSlider::valueChanged, this, [this]{ updateLabels(); push(); });
         for (auto* slider : {limiter_threshold_.slider, limiter_gain_.slider, limiter_pan_.slider,
+                             limiter_left_gain_.slider, limiter_right_gain_.slider,
                               agc_strength_.slider, agc_max_gain_.slider, agc_threshold_.slider,
                               lufs_target_.slider, lufs_gain_.slider}) {
             connect(slider, &QSlider::valueChanged, this, [this]{ updateLabels(); push(); });

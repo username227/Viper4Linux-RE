@@ -770,6 +770,10 @@ int executeOne(int argc, char** argv, bool emitReport = true) {
             c.limiter_output_percent.store(static_cast<int>(std::lround(number(argv[2], 0.01f, 2.f) * 100.f)));
         else if (cmd == "limiter-pan" && argc == 3)
             c.limiter_pan_percent.store(static_cast<int>(std::lround(number(argv[2], -1.f, 1.f) * 100.f)));
+        else if (cmd == "limiter-left-gain-db" && argc == 3)
+            c.limiter_left_gain_db100.store(static_cast<int>(std::lround(number(argv[2], -40.f, 6.02f) * 100.f)));
+        else if (cmd == "limiter-right-gain-db" && argc == 3)
+            c.limiter_right_gain_db100.store(static_cast<int>(std::lround(number(argv[2], -40.f, 6.02f) * 100.f)));
         else if (cmd == "agc-on" && argc == 2) c.agc_enabled.store(1);
         else if (cmd == "agc-off" && argc == 2) c.agc_enabled.store(0);
         else if (cmd == "agc-strength" && argc == 3)

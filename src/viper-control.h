@@ -17,7 +17,7 @@
 
 namespace viperbass {
 constexpr std::uint32_t kMagic = 0x56434C31; // VBPC
-constexpr std::uint32_t kVersion = 27;
+constexpr std::uint32_t kVersion = 28;
 struct alignas(64) Controls {
     std::uint32_t magic = kMagic;
     std::uint32_t version = kVersion;
@@ -144,6 +144,8 @@ struct alignas(64) Controls {
     std::atomic<std::int32_t> limiter_threshold_permille{500}; // 300..1000 (linear)
     std::atomic<std::int32_t> limiter_output_percent{100}; // 1..200 (percent)
     std::atomic<std::int32_t> limiter_pan_percent{0}; // -100..100
+    std::atomic<std::int32_t> limiter_left_gain_db100{0}; // -4000..602 = -40..+6.02 dB
+    std::atomic<std::int32_t> limiter_right_gain_db100{0};
     std::atomic<std::int32_t> agc_enabled{0};
     std::atomic<std::int32_t> agc_strength_centi{100}; // 50..300, 0.5..3
     std::atomic<std::int32_t> agc_max_gain_centi{300}; // 100..1000, 1..10

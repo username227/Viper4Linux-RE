@@ -329,6 +329,14 @@ inclusive as a linear multiplier, stored in hundredths (1.0 is 100%).
 Set output pan. VALUE accepts decimals from -1 through 1 inclusive,
 where -1 is full left, 0 is centered, and 1 is full right; stored in
 hundredths.
+.TP
+.BI "--limiter left-gain-db=" VALUE
+Set independent left output gain from -40 through +6.02 dB (0 dB is
+unity). Stored to hundredths of a dB, applied before the native limiter.
+.TP
+.BI "--limiter right-gain-db=" VALUE
+Set independent right output gain with the same range and units.
+Both channel gains combine with output gain and pan; Master OFF bypasses them.
 .SS "B. Playback Gain Control (AGC)"
 .TP
 .B "--agc on | off"

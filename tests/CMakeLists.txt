@@ -328,3 +328,17 @@ add_test(NAME viper_native_multiband_init
 set_tests_properties(viper_native_multiband_init PROPERTIES
   WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
   LABELS "developer;native;multiband")
+
+# Independent output gain is exercised against the real pinned DSP, not only
+# the LADSPA mock. Verify both channels and composition with master gain/pan.
+add_executable(viper_test_channel_gain_native check-channel-gain-native.cpp)
+target_include_directories(viper_test_channel_gain_native PRIVATE
+  "${PROJECT_SOURCE_DIR}/src" "${VIPERDSP_PREPARED_SOURCE_DIR}")
+target_link_libraries(viper_test_channel_gain_native PRIVATE ViPERDSP)
+target_compile_options(viper_test_channel_gain_native PRIVATE
+  -O2 -Wall -Wextra -Wpedantic -Werror)
+add_test(NAME viper_native_channel_gain
+  COMMAND "$<TARGET_FILE:viper_test_channel_gain_native>")
+set_tests_properties(viper_native_channel_gain PROPERTIES
+  WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+  LABELS "developer;native;output")

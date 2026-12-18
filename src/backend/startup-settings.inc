@@ -199,6 +199,8 @@ void load_saved_settings(viperbass::Controls& state) {
             else if (key == "limiter_threshold_permille") state.limiter_threshold_permille.store(std::clamp(std::stoi(value), 300, 1000));
             else if (key == "limiter_output_percent") state.limiter_output_percent.store(std::clamp(std::stoi(value), 1, 200));
             else if (key == "limiter_pan_percent") state.limiter_pan_percent.store(std::clamp(std::stoi(value), -100, 100));
+            else if (key == "limiter_left_gain_db100") state.limiter_left_gain_db100.store(std::clamp(std::stoi(value), -4000, 602));
+            else if (key == "limiter_right_gain_db100") state.limiter_right_gain_db100.store(std::clamp(std::stoi(value), -4000, 602));
             else if (key == "agc_enabled") state.agc_enabled.store(value == "true" || value == "1");
             else if (key == "agc_strength_centi") state.agc_strength_centi.store(std::clamp(std::stoi(value), 50, 300));
             else if (key == "agc_max_gain_centi") state.agc_max_gain_centi.store(std::clamp(std::stoi(value), 100, 1000));

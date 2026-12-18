@@ -519,6 +519,10 @@ public:
         limiter_threshold_ = outputPanels.limiter_threshold;
         limiter_gain_ = outputPanels.limiter_gain;
         limiter_pan_ = outputPanels.limiter_pan;
+        limiter_left_gain_ = outputPanels.limiter_left_gain;
+        limiter_right_gain_ = outputPanels.limiter_right_gain;
+        limiter_left_db_ = outputPanels.limiter_left_db;
+        limiter_right_db_ = outputPanels.limiter_right_db;
         agc_enabled_ = outputPanels.agc_enabled;
         agc_strength_ = outputPanels.agc_strength;
         agc_max_gain_ = outputPanels.agc_max_gain;
@@ -956,6 +960,9 @@ private:
     SliderRow limiter_threshold_{};
     SliderRow limiter_gain_{};
     SliderRow limiter_pan_{};
+    SliderRow limiter_left_gain_{}, limiter_right_gain_{};
+    QDoubleSpinBox* limiter_left_db_{};
+    QDoubleSpinBox* limiter_right_db_{};
     QCheckBox* agc_enabled_{};
     SliderRow agc_strength_{};
     SliderRow agc_max_gain_{};

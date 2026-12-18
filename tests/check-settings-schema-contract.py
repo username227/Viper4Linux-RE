@@ -39,11 +39,11 @@ deq_enabled deq_band_count headphone_enabled headphone_quality
 diff_enabled diff_delay_ms diff_reverse diff_mix_percent diff_lp_hundreds
 field_enabled field_widen_tenths field_mid_hundredths field_depth_step
 reverb_enabled reverb_room_percent reverb_width_percent reverb_damp_percent reverb_wet_percent reverb_dry_percent
-limiter_threshold_permille limiter_output_percent limiter_pan_percent
+limiter_threshold_permille limiter_output_percent limiter_pan_percent limiter_left_gain_db100 limiter_right_gain_db100
 agc_enabled agc_strength_centi agc_max_gain_centi agc_threshold_permille
 lufs_enabled lufs_target_tenths lufs_max_gain_tenths lufs_speed
 """.split())
-assert len(canonical_keys) == 86, f"Unexpected golden key count: {len(canonical_keys)}"
+assert len(canonical_keys) == 88, f"Unexpected golden key count: {len(canonical_keys)}"
 
 def literal_keys(source: str, method: str) -> set[str]:
     return set(re.findall(r'settings_\.' + method + r'\(\s*"([^"]+)"', source))

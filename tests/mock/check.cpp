@@ -101,6 +101,7 @@ int main(int argc, char** argv) {
     assert(p->limiter_threshold_permille.load() == 500);
     assert(p->limiter_output_percent.load() == 100);
     assert(p->limiter_pan_percent.load() == 0);
+    assert(p->limiter_left_gain_db100.load() == 0 && p->limiter_right_gain_db100.load() == 0);
     assert(p->agc_enabled.load() == 0);
     assert(p->agc_strength_centi.load() == 100);
     assert(p->agc_max_gain_centi.load() == 300);
@@ -284,12 +285,16 @@ int main(int argc, char** argv) {
     p->limiter_threshold_permille.store(300);
     p->limiter_output_percent.store(200);
     p->limiter_pan_percent.store(100);
+    p->limiter_left_gain_db100.store(602);
+    p->limiter_right_gain_db100.store(-4000);
     d->run(h, 2048);
     for (int i = 1024; i < 2048; ++i) {
         assert(ol[i] == l[i] && orr[i] == r[i]); // exact, no 256-frame latency
     }
     p->limiter_output_percent.store(30);
     p->limiter_pan_percent.store(-100);
+    p->limiter_left_gain_db100.store(-300);
+    p->limiter_right_gain_db100.store(300);
     d->run(h, 2048);
     for (int i = 0; i < 2048; ++i) {
         assert(ol[i] == l[i] && orr[i] == r[i]); // off-state edits must not leak
@@ -299,6 +304,8 @@ int main(int argc, char** argv) {
     p->master_enabled.store(1);
     p->limiter_output_percent.store(200);
     p->limiter_pan_percent.store(0);
+    p->limiter_left_gain_db100.store(0);
+    p->limiter_right_gain_db100.store(0);
     d->run(h, 2048);
     near(ol[2047], 0.3f);
     near(orr[2047], -0.3f);
@@ -472,6 +479,14 @@ int main(int argc, char** argv) {
     d->run(h, 2048);
     near(ol[2047], .03f);
     near(orr[2047], .06f);
+    // Equal independent input gain combines with output volume/pan before limiting.
+    p->limiter_left_gain_db100.store(602); // exactly 2x
+    p->limiter_right_gain_db100.store(-600);
+    d->run(h, 2048);
+    near(ol[2047], .06f);
+    near(orr[2047], .06f * std::pow(10.f, -6.f / 20.f));
+    p->limiter_left_gain_db100.store(0);
+    p->limiter_right_gain_db100.store(0);
     p->limiter_pan_percent.store(0);
     p->limiter_output_percent.store(100);
     p->agc_enabled.store(1);

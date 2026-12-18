@@ -138,16 +138,19 @@
     }
     // Output fields are separate from the older seven-effect preset schema;
     // restore them atomically from a logical UI operation, not one slider at a time.
-    void applyOutputSettings(int threshold, int gain, int pan, bool agc, int agcStrength,
+    void applyOutputSettings(int threshold, int gain, int pan, int leftDb100, int rightDb100, bool agc, int agcStrength,
                              int agcMaxGain, int agcThreshold, bool lufs,
                              int lufsTarget, int lufsMaxGain, int speed) {
         const QSignalBlocker b0(limiter_threshold_.slider), b1(limiter_gain_.slider), b2(limiter_pan_.slider);
+        const QSignalBlocker leftBlock(limiter_left_gain_.slider), rightBlock(limiter_right_gain_.slider);
         const QSignalBlocker b3(agc_enabled_), b4(agc_strength_.slider), b5(agc_max_gain_.slider);
         const QSignalBlocker b6(agc_threshold_.slider), b7(lufs_enabled_), b8(lufs_target_.slider);
         const QSignalBlocker b9(lufs_gain_.slider), b10(lufs_speed_);
         limiter_threshold_.slider->setValue(std::clamp(threshold, 300, 1000));
         limiter_gain_.slider->setValue(std::clamp(gain, 1, 200));
         limiter_pan_.slider->setValue(std::clamp(pan, -100, 100));
+        limiter_left_gain_.slider->setValue(std::clamp(leftDb100, -4000, 602));
+        limiter_right_gain_.slider->setValue(std::clamp(rightDb100, -4000, 602));
         agc_enabled_->setChecked(agc);
         agc_strength_.slider->setValue(std::clamp(agcStrength, 50, 300));
         agc_max_gain_.slider->setValue(std::clamp(agcMaxGain, 100, 1000));
@@ -163,6 +166,8 @@
         settings_.setValue("preset/limiter_threshold_permille", limiter_threshold_.slider->value());
         settings_.setValue("preset/limiter_output_percent", limiter_gain_.slider->value());
         settings_.setValue("preset/limiter_pan_percent", limiter_pan_.slider->value());
+        settings_.setValue("preset/limiter_left_gain_db100", limiter_left_gain_.slider->value());
+        settings_.setValue("preset/limiter_right_gain_db100", limiter_right_gain_.slider->value());
         settings_.setValue("preset/agc_enabled", agc_enabled_->isChecked());
         settings_.setValue("preset/agc_strength_centi", agc_strength_.slider->value());
         settings_.setValue("preset/agc_max_gain_centi", agc_max_gain_.slider->value());
@@ -176,6 +181,8 @@
         applyOutputSettings(settings_.value("preset/limiter_threshold_permille", 500).toInt(),
             settings_.value("preset/limiter_output_percent", 100).toInt(),
             settings_.value("preset/limiter_pan_percent", 0).toInt(),
+            settings_.value("preset/limiter_left_gain_db100", 0).toInt(),
+            settings_.value("preset/limiter_right_gain_db100", 0).toInt(),
             settings_.value("preset/agc_enabled", false).toBool(),
             settings_.value("preset/agc_strength_centi", 100).toInt(),
             settings_.value("preset/agc_max_gain_centi", 300).toInt(),
@@ -186,5 +193,5 @@
             settings_.value("preset/lufs_speed", 1).toInt());
     }
     void resetOutputControls() {
-        applyOutputSettings(500, 100, 0, false, 100, 300, 900, false, -140, 60, 1);
+        applyOutputSettings(500, 100, 0, 0, 0, false, 100, 300, 900, false, -140, 60, 1);
     }

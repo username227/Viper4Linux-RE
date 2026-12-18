@@ -286,6 +286,14 @@
         limiter_pan_.value->setText(limiter_pan_.slider->value() == 0 ? "Center" :
             QString::number(std::abs(limiter_pan_.slider->value())) + "% " +
             (limiter_pan_.slider->value() < 0 ? "Left" : "Right"));
+        const auto showChannelGain = [](const SliderRow& row, QDoubleSpinBox* db) {
+            const int value = row.slider->value();
+            row.value->setText(QString::number(100.0 * viper_channel_gain::linear(value), 'f', 1) + "%");
+            const QSignalBlocker block(db);
+            if (db->value() != value / 100.0) db->setValue(value / 100.0);
+        };
+        showChannelGain(limiter_left_gain_, limiter_left_db_);
+        showChannelGain(limiter_right_gain_, limiter_right_db_);
         agc_strength_.value->setText(QString::number(agc_strength_.slider->value() / 100.0, 'f', 2));
         agc_max_gain_.value->setText(QString::number(agc_max_gain_.slider->value() / 100.0, 'f', 2) + "×");
         agc_threshold_.value->setText(QString::number(agc_threshold_.slider->value() / 1000.0, 'f', 3));

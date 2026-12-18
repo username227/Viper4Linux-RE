@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <optional>
 namespace viper {
-struct MasterLimiterParams { float threshold; float output_volume; float channel_pan; };
+struct MasterLimiterParams { float threshold; float output_volume; float channel_pan; float left_gain = 1.f; float right_gain = 1.f; };
 struct PlaybackGainControlParams { bool enable; float strength; float max_gain; float output_threshold; };
 struct LufsParams { bool enable; float target; float max_gain; int speed; };
 struct BassParams { bool enable; int mode; int frequency; float gain; bool anti_pop; };

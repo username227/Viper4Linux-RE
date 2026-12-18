@@ -177,6 +177,16 @@ int main() {
     assert(multiOutput.find("Threshold: -4.4 dBFS (0.600 linear)") != std::string::npos);
     assert(multiOutput.find("Output: 100%") != std::string::npos);
     assert(multiOutput.find("Output: 101%") == std::string::npos);
+    assert(invoke({"--limiter", "left-gain-db=1.25", "right-gain-db=-2.5"}, &multiOutput) == 0);
+    assert(c.limiter_left_gain_db100.load() == 125 && c.limiter_right_gain_db100.load() == -250);
+    assert(multiOutput.find("Left gain: 1.25 dB") != std::string::npos);
+    assert(multiOutput.find("Right gain: -2.5 dB") != std::string::npos);
+    assert(invoke({"--limiter", "left-gain-db=0", "right-gain-db=6.03"}) == 2);
+    assert(c.limiter_left_gain_db100.load() == 125 && c.limiter_right_gain_db100.load() == -250);
+    assert(invoke({"--limiter", "left-gain-db=nan"}) == 2);
+    assert(invoke({"--limiter", "left-gain-db=-40", "right-gain-db=6.02"}) == 0);
+    assert(c.limiter_left_gain_db100.load() == -4000 && c.limiter_right_gain_db100.load() == 602);
+    assert(invoke({"--limiter", "left-gain-db=0", "right-gain-db=0"}) == 0);
 
     // Same dBFS input and output as the GUI, with native precision retained.
     assert(invoke({"--limiter", "threshold-db=-6.0"}, &multiOutput) == 0);

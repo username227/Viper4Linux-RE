@@ -3,6 +3,10 @@
 #pragma once
 #include "widgets/safe-combo-box.h"
 #include "widgets/effect-widgets.h"
+#include "viper-channel-gain.h"
+#include <QDoubleSpinBox>
+#include <QHBoxLayout>
+#include <QPushButton>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QGroupBox>
@@ -20,6 +24,9 @@ struct OutputPanels {
     Slider limiter_threshold{};
     Slider limiter_gain{};
     Slider limiter_pan{};
+    Slider limiter_left_gain{}, limiter_right_gain{};
+    QDoubleSpinBox* limiter_left_db{};
+    QDoubleSpinBox* limiter_right_db{};
     EffectSwitch* agc_enabled{};
     Slider agc_strength{};
     Slider agc_max_gain{};
@@ -51,6 +58,45 @@ auto createOutputPanels(QWidget* parent, AddSlider addSlider) {
     out.limiter_gain.slider->setToolTip("Final output gain, 1–200%. Raising gain can cause more limiting.");
     out.limiter_pan = addSlider(limiter_form, "Channel balance", -100, 100);
     out.limiter_pan.slider->setToolTip("-100 left; 0 center; +100 right. Attenuates the opposite channel.");
+    auto* correction = new QWidget(limiter_group);
+    auto* gainPair = new QHBoxLayout(correction);
+    gainPair->setContentsMargins(0, 0, 0, 0);
+    gainPair->setSpacing(16);
+    const auto addChannel = [&](const char* name, Slider& row, QDoubleSpinBox*& db) {
+        auto* column = new QWidget(correction);
+        auto* form = new QFormLayout(column);
+        form->setContentsMargins(0, 0, 0, 0);
+        row = addSlider(form, name, viper_channel_gain::minimum, viper_channel_gain::maximum);
+        row.slider->setValue(0);
+        row.slider->setSingleStep(10); // arrow keys / focused wheel: 0.1 dB
+        row.slider->setPageStep(100);
+        row.slider->setToolTip("Independent output gain before the limiter. 0 dB is unity.");
+        row.slider->setAccessibleName(QString::fromUtf8(name));
+        db = new QDoubleSpinBox(column);
+        db->setDecimals(2);
+        db->setRange(-40.0, 6.02);
+        db->setSingleStep(0.1);
+        db->setSuffix(" dB");
+        db->setKeyboardTracking(false);
+        db->setAccessibleName(QString::fromUtf8(name) + " (dB)");
+        db->setToolTip("Enter the exact gain in dB; 0 dB is unity.");
+        auto* reset = new QPushButton("Reset", column);
+        reset->setToolTip("Reset this channel to unity gain (0 dB).");
+        auto* editRow = new QHBoxLayout();
+        editRow->addWidget(db, 1);
+        editRow->addWidget(reset);
+        form->addRow(editRow);
+        QObject::connect(db, &QDoubleSpinBox::valueChanged, row.slider, [slider = row.slider](double value) {
+            slider->setValue(static_cast<int>(std::lround(value * 100.0)));
+        });
+        QObject::connect(reset, &QPushButton::clicked, row.slider, [slider = row.slider] {
+            slider->setValue(0);
+        });
+        gainPair->addWidget(column, 1);
+    };
+    addChannel("Left gain", out.limiter_left_gain, out.limiter_left_db);
+    addChannel("Right gain", out.limiter_right_gain, out.limiter_right_db);
+    limiter_form->addRow(correction);
     out.limiterGroup = limiter_group;
 
     auto* agc_group = new QGroupBox("Playback Gain Control (AGC)", parent);

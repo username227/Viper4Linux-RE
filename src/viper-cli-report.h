@@ -124,6 +124,8 @@ inline void effect(std::ostream& out, const Controls& c, Effect e, bool full,
         detail(out, "Threshold", threshold.c_str());
         detail(out, "Output", c.limiter_output_percent.load(), "%");
         detail(out, "Pan", c.limiter_pan_percent.load(), "%");
+        detail(out, "Left gain", c.limiter_left_gain_db100.load() / 100.0, " dB");
+        detail(out, "Right gain", c.limiter_right_gain_db100.load() / 100.0, " dB");
         break;
     }
     case Effect::Agc: {

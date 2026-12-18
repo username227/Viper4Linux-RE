@@ -101,6 +101,8 @@ static const Field<Controls> fields[] = {
     { "limiter_threshold_permille", &Controls::limiter_threshold_permille, 300, 1000 },
     { "limiter_output_percent", &Controls::limiter_output_percent, 1, 200 },
     { "limiter_pan_percent", &Controls::limiter_pan_percent, -100, 100 },
+    { "limiter_left_gain_db100", &Controls::limiter_left_gain_db100, -4000, 602 },
+    { "limiter_right_gain_db100", &Controls::limiter_right_gain_db100, -4000, 602 },
     { "agc_enabled", &Controls::agc_enabled, 0, 1 },
     { "agc_strength_centi", &Controls::agc_strength_centi, 50, 300 },
     { "agc_max_gain_centi", &Controls::agc_max_gain_centi, 100, 1000 },
@@ -287,20 +289,38 @@ static QJsonObject captureState(const Controls& controls, QSettings& settings) {
     result.insert("ui", ui);
     return result;
 }
-// The 26 -> 27 IPC change added only the transient input-signal counter
-// (PR #13), without changing serialized effect fields. This exception is
-// intentionally version-specific: re-audit snapshots on the next IPC bump.
-static_assert(viperbass::kVersion == 27,
+// Versions 26 and 27 share the pre-channel-gain snapshot schema.
+// Version 28 adds two independent gains; migrate old profiles to unity.
+static_assert(viperbass::kVersion == 28,
               "Review native Audio Output snapshot compatibility after IPC version changes");
 static bool compatibleSnapshotControlVersion(const QJsonValue& value) {
     if (!value.isDouble()) return false;
     const int version = value.toInt(-1);
-    return version == 26 || version == static_cast<int>(viperbass::kVersion);
+    return version == 26 || version == 27 || version == static_cast<int>(viperbass::kVersion);
 }
 
-static bool validateState(const QJsonObject& state) {
+static QJsonObject normalizedSnapshot(const QJsonObject& state) {
+    auto result = state;
+    const int version = state.value("control_version").toInt(-1);
+    if ((version == 26 || version == 27) && state.value("values").isObject()) {
+        auto values = state.value("values").toObject();
+        // Only migrate the actual older schema. Reject unexpected gain keys
+        // instead of silently accepting a malformed old-version snapshot.
+        if (!values.contains("limiter_left_gain_db100") && !values.contains("limiter_right_gain_db100")) {
+            values.insert("limiter_left_gain_db100", 0);
+            values.insert("limiter_right_gain_db100", 0);
+            result.insert("values", values);
+            result.insert("control_version", static_cast<int>(viperbass::kVersion));
+        }
+    }
+    return result;
+}
+
+static bool validateState(const QJsonObject& input) {
+    const auto state = normalizedSnapshot(input);
     if (state.value("format").toInt() != 1 ||
-        !compatibleSnapshotControlVersion(state.value("control_version"))) return false;
+        !compatibleSnapshotControlVersion(input.value("control_version")) ||
+        state.value("control_version").toInt() != static_cast<int>(viperbass::kVersion)) return false;
     if (!state.value("values").isObject() ||
         !validateFields(state.value("values").toObject(), fields)) return false;
     const int n = state.value("values").toObject().value("eq_band_count").toInt();
@@ -368,8 +388,9 @@ static bool validateState(const QJsonObject& state) {
     if (values.value("mb_band_count").toInt() != 3 && values.value("mb_band_count").toInt() != 5) return false;
     return true;
 }
-static bool restoreState(Controls& c, const QJsonObject& snapshot, QSettings& settings) {
-    if (!validateState(snapshot)) return false;
+static bool restoreState(Controls& c, const QJsonObject& input, QSettings& settings) {
+    if (!validateState(input)) return false;
+    const auto snapshot = normalizedSnapshot(input);
     const auto previousDdc = settings.value("ddc_profile").toString();
     const auto previousIr = settings.value("convolver_kernel").toString();
     persistState(settings, snapshot);
@@ -441,7 +462,10 @@ static QJsonObject snapshotFromNamedPreset(const QString& path, Controls& contro
         QString key = settingName(name);
         if (name == "imager_high_crossover_hz") key = "imager_high_crossover_hundreds";
         int value = 0;
-        if (!readInt(key, value)) return {};
+        // Named presets created before this feature have no gain keys.
+        const bool missingGain = (name == "limiter_left_gain_db100" || name == "limiter_right_gain_db100")
+            && !preset.contains("effects/" + key);
+        if (!missingGain && !readInt(key, value)) return {};
         if (const auto* spec = precisionBinding(name))
             value = viper_precision::fromLegacy(spec->field, value);
         else if (name == "imager_high_crossover_hz") value *= 100;

@@ -61,6 +61,10 @@ int main() {
     assert(execute({"--limiter", "threshold-db=-6.0"}) == 0);
     s.sync();
     assert(s.value("limiter_threshold_permille").toInt() == 501);
+    assert(execute({"--limiter", "left-gain-db=1.35", "right-gain-db=-2.75"}) == 0);
+    s.sync();
+    assert(s.value("limiter_left_gain_db100").toInt() == 135);
+    assert(s.value("limiter_right_gain_db100").toInt() == -275);
     // Generic names were deliberately removed as a CLI-breaking cleanup.
     assert(execute({"gain", "9"}) == 2);
     assert(execute({"freq", "100"}) == 2);

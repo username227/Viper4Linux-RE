@@ -134,6 +134,12 @@
             std::clamp(controls->limiter_output_percent.load(std::memory_order_relaxed), 1, 200) * 0.01f : 1.0f;
         const float limiter_pan = controls ?
             std::clamp(controls->limiter_pan_percent.load(std::memory_order_relaxed), -100, 100) * 0.01f : 0.0f;
+        const int limiter_left_gain = controls ? std::clamp(
+            controls->limiter_left_gain_db100.load(std::memory_order_relaxed),
+            viper_channel_gain::minimum, viper_channel_gain::maximum) : 0;
+        const int limiter_right_gain = controls ? std::clamp(
+            controls->limiter_right_gain_db100.load(std::memory_order_relaxed),
+            viper_channel_gain::minimum, viper_channel_gain::maximum) : 0;
         const bool agc_enabled = controls && controls->agc_enabled.load(std::memory_order_relaxed) != 0;
         const float agc_strength = controls ?
             std::clamp(controls->agc_strength_centi.load(std::memory_order_relaxed), 50, 300) * 0.01f : 1.0f;
@@ -199,8 +205,10 @@
             configure_convolver(convolver_enabled, convolver_cross);
 
         if (limiter_threshold != last_limiter_threshold || limiter_output != last_limiter_output ||
-            limiter_pan != last_limiter_pan)
-            configure_limiter(limiter_threshold, limiter_output, limiter_pan);
+            limiter_pan != last_limiter_pan || limiter_left_gain != last_limiter_left_gain ||
+            limiter_right_gain != last_limiter_right_gain)
+            configure_limiter(limiter_threshold, limiter_output, limiter_pan,
+                              limiter_left_gain, limiter_right_gain);
         if (agc_enabled != last_agc_enabled || agc_strength != last_agc_strength ||
             agc_max_gain != last_agc_max_gain || agc_threshold != last_agc_threshold)
             configure_agc(agc_enabled, agc_strength, agc_max_gain, agc_threshold);

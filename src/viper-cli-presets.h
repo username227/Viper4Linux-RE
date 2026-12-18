@@ -115,6 +115,8 @@ inline std::vector<Binding> bindings(Controls& c) {
     add("limiter_threshold_permille", c.limiter_threshold_permille, 300, 1000, 1, false);
     add("limiter_output_percent", c.limiter_output_percent, 1, 200, 1, false);
     add("limiter_pan_percent", c.limiter_pan_percent, -100, 100, 1, false);
+    add("limiter_left_gain_db100", c.limiter_left_gain_db100, -4000, 602, 1, false);
+    add("limiter_right_gain_db100", c.limiter_right_gain_db100, -4000, 602, 1, false);
     add("agc_enabled", c.agc_enabled, 0, 1, 1, true);
     add("agc_strength_centi", c.agc_strength_centi, 50, 300, 1, false);
     add("agc_max_gain_centi", c.agc_max_gain_centi, 100, 1000, 1, false);

@@ -25,6 +25,8 @@ int main(int argc, char** argv) {
         assert(file.write("test profile") > 0);
     }
     c->bass_mode.store(2);
+    c->limiter_left_gain_db100.store(125);
+    c->limiter_right_gain_db100.store(-250);
     c->strength_centi.store(475);
     // Exact native units deliberately differ from legacy slider steps.
     c->clarity_gain_milli.store(2675);
@@ -72,6 +74,8 @@ int main(int argc, char** argv) {
     c->eq_band_count.store(15);
 
     c->bass_mode.store(0);
+    c->limiter_left_gain_db100.store(0);
+    c->limiter_right_gain_db100.store(0);
     c->strength_centi.store(1000);
     c->eq_levels_hundredths[0].store(0);
     c->deq_bands[2].gain_hundredths.store(0);
@@ -104,6 +108,9 @@ int main(int argc, char** argv) {
     const auto oldConvolverSerial = c->convolver_request_serial.load();
     const auto oldSpeakerSerial = c->speaker_request_serial.load();
     assert(restoreState(*c, saved, settings));
+    assert(c->limiter_left_gain_db100.load() == 125 && c->limiter_right_gain_db100.load() == -250);
+    assert(settings.value("limiter_left_gain_db100").toInt() == 125);
+    assert(settings.value("limiter_right_gain_db100").toInt() == -250);
     assert(c->bass_mode.load() == 2);
     assert(c->strength_centi.load() == 475);
     assert(c->eq_levels_hundredths[0].load() == -145);
@@ -150,22 +157,30 @@ int main(int argc, char** argv) {
     assert(settings.value("ddc_profile").toString() == ddc);
     assert(settings.value("convolver_kernel").toString() == ir);
 
-    // PR #13 bumped the IPC version 26 -> 27 only to add a transient
-    // input-signal counter; saved effect parameters remained identical.
-    // A real saved version-26 snapshot must restore under the version-27 DSP.
-    auto version26 = saved;
-    version26.insert("control_version", 26);
-    assert(validateState(version26));
-    c->bass_mode.store(0);
-    c->eq_levels_hundredths[0].store(0);
-    c->deq_bands[2].gain_hundredths.store(0);
-    assert(restoreState(*c, version26, settings));
-    assert(c->bass_mode.load() == 2);
-    assert(c->eq_levels_hundredths[0].load() == -145);
-    assert(c->deq_bands[2].gain_hundredths.load() == 350);
-    // Fresh captures carry the new version, so the monitor can eventually
-    // overwrite older stored profiles without losing their actual settings.
-    assert(captureState(*c, settings).value("control_version").toInt() == 27);
+    // Both prior versions lack the two new channel gains; migration must
+    // restore unity rather than reuse gains from another physical output.
+    for (int version : {26, 27}) {
+        auto old = saved;
+        auto oldValues = old.value("values").toObject();
+        oldValues.remove("limiter_left_gain_db100");
+        oldValues.remove("limiter_right_gain_db100");
+        old.insert("values", oldValues);
+        old.insert("control_version", version);
+        assert(validateState(old));
+        c->limiter_left_gain_db100.store(125);
+        c->limiter_right_gain_db100.store(-250);
+        c->bass_mode.store(0);
+        c->eq_levels_hundredths[0].store(0);
+        c->deq_bands[2].gain_hundredths.store(0);
+        assert(restoreState(*c, old, settings));
+        assert(c->limiter_left_gain_db100.load() == 0 && c->limiter_right_gain_db100.load() == 0);
+        assert(settings.value("limiter_left_gain_db100").toInt() == 0);
+        assert(settings.value("limiter_right_gain_db100").toInt() == 0);
+        assert(c->bass_mode.load() == 2);
+        assert(c->eq_levels_hundredths[0].load() == -145);
+        assert(c->deq_bands[2].gain_hundredths.load() == 350);
+    }
+    assert(captureState(*c, settings).value("control_version").toInt() == 28);
 
     // Old saved outputs must still restore safely, defaulting to Custom.
     auto legacy = saved;
@@ -194,7 +209,7 @@ int main(int argc, char** argv) {
     rejectWithoutMutation(invalid);
     assert(c->bass_mode.load() == 1);
     invalid = saved;
-    invalid.insert("control_version", 28);  // Future incompatible IPC version
+    invalid.insert("control_version", 29);  // Future incompatible IPC version
     rejectWithoutMutation(invalid);
     assert(c->bass_mode.load() == 1);
     invalid = saved;
@@ -204,6 +219,16 @@ int main(int argc, char** argv) {
     invalid = saved;
     auto values = invalid.value("values").toObject();
     values.insert("limiter_output_percent", 50000);
+    invalid.insert("values", values);
+    rejectWithoutMutation(invalid);
+    invalid = saved;
+    values = invalid.value("values").toObject();
+    values.insert("limiter_left_gain_db100", 603);
+    invalid.insert("values", values);
+    rejectWithoutMutation(invalid);
+    invalid = saved;
+    values = invalid.value("values").toObject();
+    values.remove("limiter_right_gain_db100");
     invalid.insert("values", values);
     rejectWithoutMutation(invalid);
     assert(c->bass_mode.load() == 1);
@@ -233,7 +258,7 @@ int main(int argc, char** argv) {
     rejectWithoutMutation(invalid);
 
     server.stop_server();
-    std::cout << "PASS: native output snapshots accept IPC v26 under v27, reject unknown versions, "
+    std::cout << "PASS: native output snapshots migrate IPC v26/v27 under v28, reject unknown versions, "
                  "include EQ labels, DEQ, compressors, "
                  "native rebuild triggers and IRS/DDC reloads, "
                  "full restored IPC and invalid-state rejection\n";
