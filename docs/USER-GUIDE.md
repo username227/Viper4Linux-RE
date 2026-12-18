@@ -9,7 +9,7 @@ when necessary. This does **not** restart PipeWire itself. GUI-only updates
 should leave the backend and music playing uninterrupted.
 
 The main window has six effect tabs. Each effect has an independent switch:
-collapsing a panel does not disable its processing. The **Master Limiter** has no independent OFF switch: it remains active whenever **Master** is ON. Turning **Master OFF** bypasses the entire ViPER DSP stage (including limiter, output gain and balance) after a short transition, returning the source audio unchanged apart from nonfinite-sample sanitization. **Theme** selects
+collapsing a panel does not disable its processing. The **Master Limiter** has no independent OFF switch: it remains active whenever **Master** is ON. Turning **Master OFF** bypasses the entire ViPER DSP stage (including limiter, output gain, balance and independent channel gains) after a short transition, returning the source audio unchanged apart from nonfinite-sample sanitization. **Theme** selects
 Modern Teal or Classic Viper and follows supported desktop light/dark settings.
 The compact **☰ menu** provides Preferences, IRS/VDC library shortcuts,
 backend log, Effect Guide, About, Presets, and two explicit exit choices:
@@ -20,6 +20,15 @@ Reset restores every effect and slider to its default value, enables Master
 processing, and disables all optional effects. A prominent warning recommends
 saving the current configuration as a preset; **Cancel** is the default action.
 Existing saved presets, GUI preferences, and correction-library files are preserved.
+
+## Independent channel gain
+
+In **Output → Master Limiter**, Left gain and Right gain independently adjust
+channel levels before limiting. Each slider spans 1–200%, with unity (100%,
+0 dB) near its center. Enter a value from -40.00 to +6.02 dB in the numeric
+field for 0.01 dB precision. Each channel's Reset button restores only that
+channel to unity. Output gain and Channel balance remain independent controls;
+boosting a channel may cause additional limiting.
 
 ## Window, tray, and login options
 
