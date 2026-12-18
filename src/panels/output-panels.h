@@ -50,7 +50,7 @@ auto createOutputPanels(QWidget* parent, AddSlider addSlider) {
     out.limiter_indicator = new EffectSwitch(limiter_group);
     out.limiter_indicator->setChecked(true);
     out.limiter_indicator->setEnabled(false);
-    out.limiter_indicator->setToolTip("The Master Limiter is always active while ViPER Master is ON. Master OFF bypasses the limiter, output gain and balance.");
+    out.limiter_indicator->setToolTip("The Master Limiter is always active while ViPER Master is ON. Master OFF bypasses the limiter, output gain, balance and independent channel gains.");
     limiter_form->addRow("Limiter active with Master ON", out.limiter_indicator);
     out.limiter_threshold = addSlider(limiter_form, "Peak threshold", 300, 1000); // thousandths
     out.limiter_threshold.slider->setToolTip("Linear peak threshold, -10.46 to 0 dBFS; default -6.02 dBFS.");
@@ -70,7 +70,7 @@ auto createOutputPanels(QWidget* parent, AddSlider addSlider) {
         row.slider->setValue(viper_channel_gain::sliderUnity);
         row.slider->setSingleStep(1000); // 1 percentage point per key/wheel step
         row.slider->setPageStep(10000);
-        row.slider->setToolTip("Independent output gain before the limiter. 100% (0 dB) is unity.");
+        row.slider->setToolTip("Independent output gain before the limiter, 1–200%. 100% (0 dB) is unity. Boosting may cause more limiting.");
         row.slider->setAccessibleName(QString::fromUtf8(name));
         db = new QDoubleSpinBox(column);
         db->setDecimals(2);
@@ -79,7 +79,7 @@ auto createOutputPanels(QWidget* parent, AddSlider addSlider) {
         db->setSuffix(" dB");
         db->setKeyboardTracking(false);
         db->setAccessibleName(QString::fromUtf8(name) + " (dB)");
-        db->setToolTip("Enter the exact gain in dB; 0 dB is unity.");
+        db->setToolTip("Enter gain from -40.00 to +6.02 dB in 0.01 dB increments; 0 dB is unity.");
         auto* reset = new QPushButton("Reset", column);
         reset->setToolTip("Reset this channel to unity gain (0 dB).");
         auto* editRow = new QHBoxLayout();
