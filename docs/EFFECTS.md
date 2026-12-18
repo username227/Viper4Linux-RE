@@ -10,7 +10,7 @@ Five maintained downstream integration/accuracy patches are listed in
 
 | Effect | Purpose and cautions |
 |---|---|
-| Master Limiter | Mandatory native peak limiting, output gain and channel balance **while Master is ON**, even if every optional effect is OFF. Master OFF bypasses the entire native DSP stage (including limiter, gain, pan and lookahead) after a short transition; stable OFF audio is exact sanitized passthrough. The limiter is not a listening-safety guarantee. |
+| Master Limiter | Mandatory native peak limiting, output gain, channel balance and independent left/right gain **while Master is ON**, even if every optional effect is OFF. Master OFF bypasses the entire native DSP stage (including limiter, gain, pan, independent channel gains and lookahead) after a short transition; stable OFF audio is exact sanitized passthrough. The limiter is not a listening-safety guarantee. |
 | Playback Gain Control (AGC) | Automatically manages level; can interact with LUFS targeting and change loudness. |
 | LUFS Targeting | Targets perceived loudness with selectable adjustment speed and ceiling; includes a downstream `SetSpeed` bug fix. |
 
