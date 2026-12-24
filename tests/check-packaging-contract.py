@@ -53,10 +53,19 @@ require('Gerald Frank' in readme and 'GPL-3.0-only' in readme,
         'User-visible author/license attribution missing')
 require('GPL-3.0-only' in third_party_notices and 'ViPERDSP' in third_party_notices,
         'Third-party licensing boundary missing')
-runtime = {'glibc', 'gcc-libs', 'qt6-base', 'pipewire', 'ladspa', 'python'}
+runtime = {'glibc', 'libgcc', 'libstdc++', 'qt6-base', 'libx11', 'pipewire', 'ladspa', 'python'}
 build = {'cmake', 'pkgconf', 'git'}  # gcc/make/binutils belong to Arch base-devel
 require(runtime <= bash_array(stable, 'depends'), 'Stable runtime dependencies incomplete')
 require(build <= bash_array(stable, 'makedepends'), 'Stable build dependencies incomplete')
+require('gcc-libs' not in (bash_array(stable, 'depends') | bash_array(stable, 'makedepends')),
+        'Retired gcc-libs metapackage must not be a stable package dependency')
+for script in ('test-stable-arch.sh', 'ci-smoke-installed-package.sh'):
+    install = re.search(r'(?m)^\s*pacman -Syu --noconfirm --needed ([^\n]+)$',
+                        (root / 'scripts' / script).read_text())
+    require(install, f'Arch dependency installation missing from {script}')
+    installed = set(shlex.split(install.group(1)))
+    require(runtime <= installed and 'gcc-libs' not in installed,
+            f'Arch CI must install split GCC runtime dependencies in {script}')
 require("conflicts=('viper4linux-re-git' 'viper4linux' 'viper4linux-git')" in stable,
         'Stable package conflicts changed')
 require(not re.search(r'^\s*replaces=', stable, re.M), 'Unwanted replaces=')

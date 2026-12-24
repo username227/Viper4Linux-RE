@@ -29,7 +29,7 @@ case "$mode" in
             echo 'Arch smoke check requires an Arch container and Arch package.' >&2
             exit 2
         }
-        pacman -Syu --noconfirm --needed glibc gcc-libs qt6-base pipewire ladspa python binutils
+        pacman -Syu --noconfirm --needed glibc libgcc libstdc++ qt6-base libx11 pipewire ladspa python binutils
         pacman -U --noconfirm "$package"
         pacman -Q viper4linux-re
         echo 'Checking Arch-specific installed documentation and man-page links...'
