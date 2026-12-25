@@ -11,11 +11,20 @@ pkg="$release_dir/PKGBUILD"
 archive="$release_dir/viper4linux-re-${version}-unified-source.tar.xz"
 test -f "$pkg" && test -f "$archive"
 
+# The official Arch image excludes locale definitions via pacman's NoExtract.
+# Override just that exclusion in this disposable container (later rules win).
+printf '\n[options]\nNoExtract = !usr/share/i18n/*\n' >> /etc/pacman.conf
+
 # Only dependencies come from Arch repos. makepkg reuses the local source archive.
 pacman -Syu --noconfirm --needed base-devel cmake pkgconf glibc libgcc libstdc++ qt6-base libx11 pipewire ladspa python git
+# --needed may have kept the preinstalled, stripped glibc. Restore its files.
+if [[ ! -r /usr/share/i18n/locales/de_DE ]]; then
+    pacman -S --noconfirm glibc
+fi
 # Ensure the DDC decimal-locale regression runs in the CI container.
 localedef -i de_DE -f UTF-8 de_DE.UTF-8
 locale -a | grep -Fx 'de_DE.utf8'
+test "$(LC_ALL=de_DE.UTF-8 locale decimal_point)" = ','
 id -u builder >/dev/null 2>&1 || useradd -m builder
 mkdir -p "$release_dir/arch-build"
 cp "$pkg" "$release_dir/arch-build/PKGBUILD"
