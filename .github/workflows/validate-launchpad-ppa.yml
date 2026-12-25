@@ -32,7 +32,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential debhelper dpkg-dev fakeroot devscripts \
             cmake pkg-config qt6-base-dev libx11-dev ladspa-sdk \
-            python3 pipewire binutils gzip xz-utils git
+            python3 pipewire binutils gzip xz-utils git locales
+          sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
+          locale -a | grep -Fx 'de_DE.utf8'
 
       - name: Syntax check source packaging script
         run: bash -n scripts/prepare-launchpad-source.sh

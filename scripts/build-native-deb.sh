@@ -41,7 +41,10 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
     build-essential cmake pkg-config qt6-base-dev libx11-dev ladspa-sdk \
-    python3 pipewire binutils dpkg-dev ca-certificates xz-utils git
+    python3 pipewire binutils dpkg-dev ca-certificates xz-utils git locales
+# Ensure the DDC decimal-locale regression runs without changing the default locale.
+localedef -i de_DE -f UTF-8 de_DE.UTF-8
+locale -a | grep -Fx 'de_DE.utf8'
 work=$(mktemp -d /tmp/viper4linux-deb-XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 tar -xJf "$archive" -C "$work"

@@ -303,7 +303,10 @@ jobs:
           apt-get install -y --no-install-recommends \
             build-essential debhelper dpkg-dev fakeroot devscripts \
             cmake pkg-config qt6-base-dev libx11-dev ladspa-sdk \
-            python3 pipewire binutils gzip xz-utils git ca-certificates
+            python3 pipewire binutils gzip xz-utils git ca-certificates locales
+          # Ensure the DDC decimal-locale regression runs in each PPA validation container.
+          localedef -i de_DE -f UTF-8 de_DE.UTF-8
+          locale -a | grep -Fx 'de_DE.utf8'
           bash -n scripts/prepare-launchpad-source.sh
           bash scripts/prepare-launchpad-source.sh \
             "$RELEASE_VERSION" "$SERIES" \

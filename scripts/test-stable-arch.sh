@@ -13,6 +13,9 @@ test -f "$pkg" && test -f "$archive"
 
 # Only dependencies come from Arch repos. makepkg reuses the local source archive.
 pacman -Syu --noconfirm --needed base-devel cmake pkgconf glibc libgcc libstdc++ qt6-base libx11 pipewire ladspa python git
+# Ensure the DDC decimal-locale regression runs in the CI container.
+localedef -i de_DE -f UTF-8 de_DE.UTF-8
+locale -a | grep -Fx 'de_DE.utf8'
 id -u builder >/dev/null 2>&1 || useradd -m builder
 mkdir -p "$release_dir/arch-build"
 cp "$pkg" "$release_dir/arch-build/PKGBUILD"
