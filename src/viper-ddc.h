@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cctype>
 #include <fstream>
+#include <locale>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -38,13 +39,16 @@ inline bool parse_sections(const std::string& raw, std::vector<Section>& out) {
     while (std::getline(stream, token, ',')) {
         token = trim(token);
         if (token.empty()) return false;
-        try {
-            std::size_t used = 0;
-            const float value = std::stof(token, &used);
-            if (used != token.size() || !std::isfinite(value) || std::abs(value) > 32.f)
-                return false;
-            coeff.push_back(value);
-        } catch (...) { return false; }
+        // DDC files always use '.' as the decimal separator, regardless of the
+        // process's numeric locale (e.g. de_DE expects ',' otherwise).
+        std::istringstream value_stream(token);
+        value_stream.imbue(std::locale::classic());
+        float value = 0.f;
+        value_stream >> value;
+        if (value_stream.fail() || value_stream.peek() != std::char_traits<char>::eof() ||
+            !std::isfinite(value) || std::abs(value) > 32.f)
+            return false;
+        coeff.push_back(value);
         if (coeff.size() > 320) return false; // Max 64 biquad sections.
     }
     if (coeff.empty() || coeff.size() % 5 != 0) return false;
