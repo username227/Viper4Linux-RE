@@ -35,7 +35,7 @@
         // Local shared-memory reads are lock-free and do not perform system calls.
         const float strength = controls
             ? controls->strength_centi.load(std::memory_order_relaxed) * 0.01f
-            : read_control(BassStrength, 10.0f);
+            : read_control(BassStrength, 2.0f);
         const float frequency = controls
             ? static_cast<float>(controls->frequency_hz.load(std::memory_order_relaxed))
             : read_control(BassFrequency, 65.0f);

@@ -45,7 +45,11 @@ assert "if (confirm.clickedButton() != resetButton) return;" in reset
 assert reset.index("if (confirm.clickedButton() != resetButton) return;") < reset.index("applySettings(")
 assert "settings_.clear()" not in reset
 assert 'settings_.remove("preset")' not in reset
-assert "applySettings(true, false, 0, 100, 65," in reset
+assert "applySettings(true, false, 0, 20, 65," in reset
+assert 'settings_.value("preset/strength_tenths", 20)' in controls
+assert '{Phase::Intro, "strength_tenths", strength_.slider, 20}' in gui
+routing = (root / "routing-config/filter-chain.conf.d/99-viper-smart.conf").read_text()
+assert '"Bass Strength" = 2.0' in routing
 for required in ("resetOutputControls();", "resetNewBassControls();",
                  "resetFetSettings();", "resetMultibandSettings();", "resetDeq();"):
     assert required in reset, required
