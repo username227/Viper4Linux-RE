@@ -143,6 +143,8 @@ fi
 "$binary_dir/check-ddc-reader"
 fi
 if viper_selected native-effect-basic; then
+mkdir -p "$config/defaults"
+XDG_CONFIG_HOME="$config/defaults" "$binary_dir/check" "$binary_dir/viper_mock.so" --defaults
 XDG_CONFIG_HOME="$config" "$binary_dir/check" "$binary_dir/viper_mock.so"
 fi
 

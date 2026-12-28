@@ -12,6 +12,7 @@ typedef unsigned long LADSPA_PortRangeHintDescriptor;
 #define LADSPA_HINT_BOUNDED_ABOVE 0x2
 #define LADSPA_HINT_TOGGLED 0x4
 #define LADSPA_HINT_DEFAULT_1 0x240
+#define LADSPA_HINT_DEFAULT_LOW 0x80
 #define LADSPA_HINT_DEFAULT_MAXIMUM 0x3c0
 #define LADSPA_HINT_DEFAULT_MIDDLE 0x300
 struct LADSPA_PortRangeHint { LADSPA_PortRangeHintDescriptor HintDescriptor; LADSPA_Data LowerBound, UpperBound; };

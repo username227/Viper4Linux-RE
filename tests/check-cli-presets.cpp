@@ -198,6 +198,7 @@ int main() {
     assert(execute({"--reset-effects"}) == 0);
     assert(c.master_enabled.load() == 1);
     assert(c.enabled.load() == 0);
+    assert(c.strength_centi.load() == 200);
     assert(c.eq_enabled.load() == 0);
     assert(c.eq_band_count.load() == 10);
     for (int i = 0; i < 31; ++i) assert(c.eq_levels_hundredths[i].load() == 0);
@@ -215,6 +216,7 @@ int main() {
     assert(settings.value("ddc_profile").toString() == "/example/equalizer.vdc");
     assert(settings.value("convolver_kernel").toString() == "/example/room.irs");
     assert(settings.value("ui/theme").toString() == "classic-v4a");
+    assert(settings.value("strength_tenths").toInt() == 20);
     assert(!settings.contains("precision/strength_centi"));
     assert(QFileInfo::exists(originalPath));
     assert(viper_presets::namedPresets().size() == 2);

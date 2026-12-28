@@ -17,7 +17,7 @@
             {Phase::Intro, "master_enabled", global_, 1},
             {Phase::Intro, "enabled", enabled_, 1},
             {Phase::Intro, "bass_mode", bass_mode_, 0, 0, 2, true},
-            {Phase::Intro, "strength_tenths", strength_.slider, 100},
+            {Phase::Intro, "strength_tenths", strength_.slider, 20},
             {Phase::Intro, "frequency", frequency_.slider, 65},
             // DynamicTail
             {Phase::DynamicTail, "dynamic_x_high", dyn_xhi_.slider, 6000, 0, 12000, true},

@@ -45,7 +45,7 @@ struct alignas(64) Controls {
     std::atomic<std::int32_t> dynamic_side_low_percent{50};
     std::atomic<std::int32_t> dynamic_side_high_percent{50};
     std::atomic<std::int32_t> dynamic_strength_percent{0}; // start neutral
-    std::atomic<std::int32_t> strength_centi{1000}; // 0.50 to 10.00
+    std::atomic<std::int32_t> strength_centi{200}; // 0.50 to 10.00
     std::atomic<std::int32_t> frequency_hz{65};
     std::atomic<std::int32_t> clarity_enabled{0}; // independent from Bass
     std::atomic<std::int32_t> clarity_mode{0}; // 0 Natural, 1 Ozone, 2 XHiFi

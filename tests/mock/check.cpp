@@ -23,7 +23,8 @@ static void near(float got, float want) {
     }
 }
 int main(int argc, char** argv) {
-    assert(argc == 2 || (argc == 3 && std::string(argv[2]) == "--precision"));
+    assert(argc == 2 || (argc == 3 && (std::string(argv[2]) == "--precision" ||
+                                      std::string(argv[2]) == "--defaults")));
     // Catch accidental regressions to the production IPC namespace.
     assert(viperbass::name().find("/viperlinux-unified-v5-mock-") == 0);
     void *lib = dlopen(argv[1], RTLD_NOW);
@@ -38,6 +39,18 @@ int main(int argc, char** argv) {
     viperbass::Mapping page;
     assert(page.attach());
     auto* p = page.get();
+    if (argc == 3 && std::string(argv[2]) == "--defaults") {
+        // Fresh configuration (no saved settings) must not start at maximum gain.
+        assert(p->strength_centi.load() == 200);
+        assert(p->frequency_hz.load() == 65);
+        assert(p->bass_mode.load() == 0);
+        assert(d->PortRangeHints[5].HintDescriptor == (LADSPA_HINT_BOUNDED_BELOW |
+               LADSPA_HINT_BOUNDED_ABOVE | LADSPA_HINT_DEFAULT_LOW));
+        d->cleanup(h);
+        dlclose(lib);
+        std::printf("PASS: fresh backend defaults to Bass strength 2.0\n");
+        return 0;
+    }
     if (argc == 3) {
         // A second independent instantiation verifies that exact native values
         // override the legacy [General] GUI sliders during backend startup.

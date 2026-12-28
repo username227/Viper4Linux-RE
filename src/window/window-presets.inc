@@ -106,7 +106,7 @@
             applySettings(settings_.value("preset/master_enabled", true).toBool(),
                           settings_.value("preset/enabled", true).toBool(),
                           settings_.value("preset/bass_mode", 0).toInt(),
-                          settings_.value("preset/strength_tenths", 100).toInt(),
+                          settings_.value("preset/strength_tenths", 20).toInt(),
                           settings_.value("preset/frequency", 65).toInt(),
                           settings_.value("preset/clarity_enabled", false).toBool(),
                           settings_.value("preset/clarity_mode", 0).toInt(),
@@ -210,7 +210,7 @@
             confirm.exec();
             if (confirm.clickedButton() != resetButton) return;
 
-            applySettings(true, false, 0, 100, 65, false, 0, 15, false, 76, 10,
+            applySettings(true, false, 0, 20, 65, false, 0, 15, false, 76, 10,
                           false, 0, false, 8, false, 50, 0,
                           false, 10, 100, 3,
                           false, 50, 50, 50, 20, 50);

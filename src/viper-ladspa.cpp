@@ -91,7 +91,9 @@ const char* names[] = {
 const LADSPA_PortRangeHint hints[] = {
     {}, {}, {}, {},
     { LADSPA_HINT_TOGGLED | LADSPA_HINT_DEFAULT_1, 0.0f, 1.0f },
-    { LADSPA_HINT_BOUNDED_BELOW | LADSPA_HINT_BOUNDED_ABOVE | LADSPA_HINT_DEFAULT_MAXIMUM, 0.5f, 10.0f },
+    // LADSPA has no exact 2.0 default hint; LOW is the nearest linear hint.
+    // The bundled PipeWire configuration supplies 2.0 explicitly.
+    { LADSPA_HINT_BOUNDED_BELOW | LADSPA_HINT_BOUNDED_ABOVE | LADSPA_HINT_DEFAULT_LOW, 0.5f, 10.0f },
     { LADSPA_HINT_BOUNDED_BELOW | LADSPA_HINT_BOUNDED_ABOVE | LADSPA_HINT_DEFAULT_MIDDLE, 15.0f, 150.0f },
 };
 
